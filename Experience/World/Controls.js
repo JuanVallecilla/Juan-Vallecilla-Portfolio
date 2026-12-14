@@ -51,6 +51,16 @@ export default class Controls {
       scrollTop(value) {
         if (arguments.length) {
           asscroll.currentPos = value;
+          // ASScroll only moves the page on its next animation frame. When
+          // ScrollTrigger refreshes (e.g. after a window resize) it jumps the
+          // scroller to 0, measures every trigger, then jumps back, all in the
+          // same frame. Without moving the page right away it measures the
+          // sections while they are still shifted by the old scroll offset,
+          // so every trigger ends up in the wrong place and the room snaps to
+          // the wrong size/position. Apply the transform immediately instead.
+          asscroll.scrollElements.forEach((el) => {
+            el.style.transform = `translate3d(0px, ${-value}px, 0px)`;
+          });
           return;
         }
         return asscroll.currentPos;
