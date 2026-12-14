@@ -356,33 +356,107 @@ svg {
   width: 100%;
 }
 
+/* Sections: Blender interface ----------------------------------------------
+   Each section is drawn as a Blender editor: a header bar, a node editor
+   (About Me), the Outliner (Projects) or a render result (Contact), with
+   Properties panels below. Day uses Blender's default dark grey theme;
+   the dark theme ("lights off") switches to a midnight version lit by the
+   room's orange desk lamp and blue lava lamp. */
 .section {
+  /* Day: Blender's default theme */
+  --bl-bg: #1d1d1d;
+  --bl-editor: #282828;
+  --bl-grid: #353535;
+  --bl-header: #303030;
+  --bl-header-border: #161616;
+  --bl-tab: #4a4a4a;
+  --bl-panel: #2b2b2b;
+  --bl-node: #303030;
+  --bl-node-border: #1a1a1a;
+  --bl-node-line: #262626;
+  --bl-field: #1d1d1d;
+  --bl-field-border: #3a3a3a;
+  --bl-cell: #3d3d3d;
+  --bl-text: #d6d6d6;
+  --bl-text-dim: #a0a0a0;
+  --bl-text-strong: #ffffff;
+  --bl-accent: #e78a3a;
+  --bl-select: #334d80;
+  --bl-select-edge: transparent;
+  --bl-slider: #4772b3;
+  --bl-slider-track: #545454;
+  --bl-button: #4772b3;
+  --bl-button-text: #ffffff;
+  --bl-button-glow: none;
+  --bl-link-yellow: #c7c729;
+  --bl-link-violet: #6363c7;
+  --bl-link-glow: none;
+  --bl-head-input: #83314a;
+  --bl-head-shader: #246283;
+  --bl-head-output: #3c3c83;
+  --bl-head-glow: 0px;
+  --bl-window-glow: 0 40px 70px rgba(10, 10, 20, 0.45);
+  --bl-title-glow: none;
+
   position: relative;
   width: 50%;
-  padding: 500px 4%;
+  padding: 120px 4% 360px;
   margin: 0;
-  background-color: var(--color-background-glass);
+  background-color: var(--bl-bg);
+  color: var(--bl-text);
   overflow: hidden;
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  box-shadow: var(--bl-window-glow);
+  /* A Blender window keeps square-ish corners: override the rounded-corner
+     scroll animation that Controls.js writes as inline styles. */
+  border-radius: 10px !important;
+}
+
+.dark-theme .section {
+  /* Night: lights off, midnight editor lit by the lamps */
+  --bl-bg: #121320;
+  --bl-editor: #15172a;
+  --bl-grid: #25284a;
+  --bl-header: #1b1c2c;
+  --bl-header-border: #0c0c16;
+  --bl-tab: #2c2f4a;
+  --bl-panel: #191a2b;
+  --bl-node: #1f2136;
+  --bl-node-border: #0d0e1a;
+  --bl-node-line: #191a2c;
+  --bl-field: #101120;
+  --bl-field-border: #2c2f4a;
+  --bl-cell: #22243a;
+  --bl-text: #c9cbe0;
+  --bl-text-dim: #9fa3c4;
+  --bl-text-strong: #f1f1ff;
+  --bl-accent: #ff9a4d;
+  --bl-select: #3a2a5e;
+  --bl-select-edge: #ff7b19;
+  --bl-slider: linear-gradient(90deg, #ff7b19, #ffb066);
+  --bl-slider-track: #2c2f4a;
+  --bl-button: #ff7b19;
+  --bl-button-text: #1b0f05;
+  --bl-button-glow: 0 0 16px rgba(255, 123, 25, 0.5);
+  --bl-link-yellow: #ffb066;
+  --bl-link-violet: #6fc4ff;
+  --bl-link-glow: drop-shadow(0 0 4px rgba(255, 140, 60, 0.8));
+  --bl-head-glow: 22px;
+  --bl-window-glow: 0 40px 80px rgba(0, 0, 10, 0.6), 0 0 0 1px rgba(131, 149, 205, 0.25), 0 0 60px rgba(131, 149, 205, 0.18);
+  --bl-title-glow: 0 0 18px rgba(255, 123, 25, 0.55);
 }
 
 .left {
   margin-right: auto;
-  border-top-right-radius: 10px 10px;
-  border-bottom-right-radius: 0px 0px;
 }
 
 .right {
   margin-left: auto;
-  border-top-left-radius: 10px 10px;
-  border-bottom-left-radius: 0px 0px;
 }
 
-/* Progress bars */
+/* Progress bars (the scroll timeline) */
 .progress-wrapper {
   height: 0;
-  width: 12px;
+  width: 6px;
   z-index: 9999;
 }
 
@@ -401,168 +475,509 @@ svg {
 .progress-bar {
   height: 100vh;
   width: 100%;
-  background-color: var(--color-pink);
+  background-color: var(--bl-accent);
   transform-origin: top center;
   transform: scaleY(1);
 }
 
-/*Section ------------------------------------------------------------ */
-.section-intro-wrapper {
+.dark-theme .progress-bar {
+  box-shadow: 0 0 12px rgba(255, 123, 25, 0.7);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* The day/night toggle now floats over dark panels too: give it its own
+   glass pill so the sun and moon icons stay readable. */
+.toggle-bar {
+  padding: 8px 12px;
+  border-radius: 100px;
+  background-color: var(--color-background-glass);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+/* Header bar --------------------------------------------------------------- */
+.bl-topbar,
+.bl-panel-head {
   display: flex;
-  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  height: 36px;
+  padding: 0 14px;
+  background-color: var(--bl-header);
+  border-bottom: 1px solid var(--bl-header-border);
+  color: var(--bl-text-dim);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.bl-topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
+/* Keep the crumb clear of the fixed day/night toggle on right-hand sections */
+.right .bl-topbar {
+  padding-right: 260px;
+}
+
+.bl-tab {
+  padding: 4px 10px;
+  border-radius: 4px;
+  background-color: var(--bl-tab);
+  color: var(--bl-text-strong);
+  font-weight: 600;
+}
+
+.bl-crumb {
+  margin-left: auto;
+  color: var(--bl-accent);
+}
+
+.bl-dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.bl-dot-orange {
+  background-color: #e78a3a;
+}
+.bl-dot-green {
+  background-color: #82b33b;
+}
+.bl-dot-blue {
+  background-color: #4772b3;
+}
+
+/* Editor area (dotted grid) ------------------------------------------------ */
+.bl-editor {
   position: relative;
-  padding: 20% 5%;
-  border-bottom: 2px solid var(--color-pink);
-  padding-bottom: 200px;
-  font-family: "Source Code Pro", monospace;
+  padding: 24px;
+  border-radius: 8px;
+  background-color: var(--bl-editor);
+  background-image: radial-gradient(var(--bl-grid) 1px, transparent 1px);
+  background-size: 22px 22px;
+  border: 1px solid var(--bl-node-border);
 }
 
-#section-title {
-  transform: matrix(1, -0.2, 0, 1, 0, 0);
-  -ms-transform: matrix(1, -0.2, 0, 1, 0, 0);
-  -webkit-transform: matrix(1, -0.2, 0, 1, 0, 0);
+.bl-title {
+  margin-bottom: 12px;
 }
 
-#section-title {
-  font-family: "Oswald", Sans-serif;
+.bl-eyebrow {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
   text-transform: uppercase;
-  font-weight: 400;
-  font-size: 68px;
-  color: var(--color-text);
-  text-shadow: 4px 5px var(--color-shadow), 6px 7px var(--color-shadow-outline);
+  color: var(--bl-accent);
 }
 
-.section-detail-wrapper {
+.bl-title .section-title {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--bl-text-strong);
+  text-shadow: var(--bl-title-glow);
+}
+
+/* Node graph. One design pixel is --u, 1/640 of the graph's width, so the
+   whole tree scales as one picture without needing SVG foreignObject. */
+.bl-graph-scroll {
+  overflow-x: auto;
+}
+
+.bl-graph-sizer {
+  container-type: inline-size;
+}
+
+.bl-graph {
+  --u: calc(100cqw / 640);
   position: relative;
-  padding: 160px 8% 24px;
+  aspect-ratio: 640 / 270;
+}
+
+.bl-links {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.bl-link {
+  fill: none;
+  stroke-width: 2.5;
+  filter: var(--bl-link-glow);
+}
+.bl-link-yellow {
+  stroke: var(--bl-link-yellow);
+}
+.bl-link-violet {
+  stroke: var(--bl-link-violet);
+}
+
+.bl-links circle {
+  stroke: var(--bl-node-border);
+  stroke-width: 1.5;
+}
+.bl-socket-yellow {
+  fill: var(--bl-link-yellow);
+}
+.bl-socket-violet {
+  fill: var(--bl-link-violet);
+}
+
+.bl-node {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u));
+  border-radius: calc(7 * var(--u));
+  background-color: var(--bl-node);
+  border: 1px solid var(--bl-node-border);
+  font-size: calc(12.5 * var(--u));
+  line-height: 1.2;
+  color: var(--bl-text);
+  box-shadow: 0 calc(8 * var(--u)) calc(18 * var(--u)) rgba(0, 0, 0, 0.5);
+}
+
+.bl-node-head {
+  display: flex;
+  align-items: center;
+  height: calc(28 * var(--u));
+  padding: 0 calc(10 * var(--u));
+  border-radius: calc(6 * var(--u)) calc(6 * var(--u)) 0 0;
+  font-size: calc(13 * var(--u));
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.bl-head-input {
+  background-color: var(--bl-head-input);
+  box-shadow: 0 0 var(--bl-head-glow) #ff4f8a;
+}
+.bl-head-shader {
+  background-color: var(--bl-head-shader);
+  box-shadow: 0 0 var(--bl-head-glow) #2bb0ff;
+}
+.bl-head-output {
+  background-color: var(--bl-head-output);
+  box-shadow: 0 0 var(--bl-head-glow) #8a7bff;
+}
+
+.bl-node-row {
+  display: flex;
+  align-items: center;
+  height: calc(26 * var(--u));
+  padding: 0 calc(12 * var(--u));
+  border-top: 1px solid var(--bl-node-line);
+  white-space: nowrap;
+}
+
+.bl-node-row .bl-slider {
+  flex: 1;
+}
+
+.bl-node-note {
+  height: auto;
+  padding-top: calc(5 * var(--u));
+  padding-bottom: calc(6 * var(--u));
+  font-size: calc(11 * var(--u));
+  color: var(--bl-text-dim);
+  white-space: normal;
+}
+
+.bl-slider {
+  height: calc(16 * var(--u));
+  border-radius: calc(4 * var(--u));
+  background: var(--bl-slider-track);
+  overflow: hidden;
+}
+
+.bl-slider i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--bl-slider);
+}
+
+/* Outliner */
+.bl-outliner {
+  list-style: none;
+  margin: 0 -24px -24px;
+  padding-bottom: 8px;
+  background-color: var(--bl-panel);
+  font-size: 14px;
+}
+
+.bl-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 24px;
+  color: var(--bl-text);
+}
+
+.bl-row-child {
+  padding-left: 62px;
+}
+
+.bl-row-selected {
+  background-color: var(--bl-select);
+  box-shadow: inset 3px 0 0 var(--bl-select-edge);
+}
+
+.bl-caret {
+  color: var(--bl-text-dim);
+}
+
+.bl-ico {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+.bl-ico-orange {
+  background-color: #e78a3a;
+}
+.bl-ico-blue {
+  background-color: #4772b3;
+}
+.bl-ico-green {
+  background-color: #82b33b;
+}
+
+/* Render result */
+.bl-render {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 14px;
+  border-radius: 6px;
+  background-color: var(--bl-field);
+}
+
+.bl-render img {
+  flex: none;
+  width: 160px;
+  height: 160px;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 2px solid var(--bl-accent);
+}
+
+.dark-theme .bl-render img {
+  border-color: #4eaee7;
+  box-shadow: 0 0 18px rgba(78, 174, 231, 0.6);
+}
+
+.bl-render .name {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--bl-text-strong);
+}
+
+.bl-render-meta {
+  margin: 4px 0 14px;
+  font-size: 12px;
+  color: var(--bl-text-dim);
+}
+
+/* Properties panels -------------------------------------------------------- */
+.bl-panel {
+  margin-top: 24px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--bl-node-border);
+  background-color: var(--bl-panel);
+}
+
+.bl-panel-body {
+  padding: 8px 22px 22px;
+}
+
+.bl-subhead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--bl-text-strong);
+}
+
+.bl-subhead::before {
+  content: "▾";
+  color: var(--bl-text-dim);
+  font-weight: 400;
+}
+
+.section-text {
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--bl-text);
+}
+
+.bl-assets {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+}
+
+.bl-assets li {
+  padding: 10px 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--bl-node-border);
+  background-color: var(--bl-cell);
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--bl-text-dim);
+}
+
+.bl-assets i {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 32px;
+}
+
+.bl-assets .devicon-express-original {
+  color: var(--bl-text-strong);
 }
 
 .title-container {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  vertical-align: middle;
+  align-items: center;
 }
 
 .section-heading {
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.5;
-  margin-top: 20px;
-  color: var(--color-text);
+  margin-top: 10px;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--bl-text-strong);
 }
 
-.icon {
-  margin-top: 20px;
-  font-size: 25px;
-  color: var(--color-text);
-}
-.technologies {
-  margin: 20px;
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 20px;
-}
-
-.technologies > i {
-  font-size: 70px;
-}
-
-h3 > a {
-  color: var(--color-text);
-  text-decoration-line: underline;
-  text-decoration-style: "solid";
-  text-decoration-color: rgba(232, 54, 0, 0.41);
+.section-heading a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--bl-accent);
   text-decoration-thickness: 2px;
-}
-
-div > a {
-  display: flex;
-  margin-top: 20px;
-  text-decoration: none;
+  text-underline-offset: 4px;
 }
 
 .subhead {
-  font-size: 12px;
-  margin: 5px 0px 0px 10px;
-  font-weight: 600;
-  color: var(--color-text);
-}
-
-.section-text {
-  line-height: 2;
-  margin-top: 18px;
-  font-size: 16px;
-  color: var(--color-text);
+  font-size: 14px;
+  color: var(--bl-text);
 }
 
 .section-points {
-  line-height: 2;
-  margin: 18px 0px 0px 40px;
-  font-size: 16px;
-  color: var(--color-text);
+  list-style: none;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--bl-text);
 }
 
-.section.title {
+.section-points li {
   position: relative;
+  padding-left: 20px;
+  margin-bottom: 6px;
 }
 
-.section-number {
+.section-points li::before {
+  content: "";
   position: absolute;
-  bottom: 15px;
-  right: 0;
-  color: var(--color-pink);
-  font-size: 24px;
+  left: 2px;
+  top: 10px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--bl-accent);
 }
 
-.contact {
+/* Buttons and fields */
+.bl-buttons {
   display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.bl-button {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  /* flex-direction: row; */
-  margin: 48px 0px;
-}
-
-.contact > img {
-  border-radius: 50% 50% 50% 50% / 42% 42% 42% 42%;
-}
-
-.contact-name {
-  margin-left: 30px;
-  text-align: center;
-}
-
-.name {
-  font-weight: 700;
-  line-height: 2;
-  color: var(--color-text);
-}
-
-u > a {
-  color: var(--color-text);
-  text-decoration-line: underline;
-  text-decoration-style: "solid";
-  text-decoration-color: rgba(232, 54, 0, 0.41);
-  text-decoration-thickness: 4px;
-}
-
-.socials {
-  display: flex;
-  flex-direction: row-reverse;
-  align-items: center;
-  gap: 20px;
-}
-
-.socials a {
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 5px;
+  background-color: var(--bl-cell);
+  color: var(--bl-text-strong);
+  font-size: 13.5px;
+  font-weight: 600;
   text-decoration: none;
-  color: var(--color-text);
+  transition: filter 0.2s;
 }
 
-.socials a i {
-  font-size: 25px;
+.bl-button:hover {
+  filter: brightness(1.15);
 }
+
+.bl-button-primary {
+  background: var(--bl-button);
+  color: var(--bl-button-text);
+  box-shadow: var(--bl-button-glow);
+}
+
+.bl-fields {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  gap: 8px 12px;
+  align-items: center;
+  margin-top: 14px;
+}
+
+.bl-fields dt {
+  text-align: right;
+  font-size: 12.5px;
+  color: var(--bl-text-dim);
+}
+
+.bl-fields dd {
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 5px;
+  border: 1px solid var(--bl-field-border);
+  background-color: var(--bl-field);
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bl-fields a {
+  color: var(--bl-text-strong);
+  text-decoration: none;
+}
+
+.bl-fields a:hover {
+  color: var(--bl-accent);
+}
+
 /* Hero Section ------------------------------------------------------------ */
 
 .hero {
@@ -671,17 +1086,35 @@ u > a {
   .hero-second-subheading {
     font-size: 18px;
   }
-  .contact {
-    display: block;
+  .section {
+    padding: 100px 16px 240px;
   }
-  .contact > img {
-    display: block;
-    margin-left: auto;
-    margin-right: auto;
-    width: 200px;
-    height: 200px;
+  .right .bl-topbar {
+    padding-right: 14px;
   }
-  .name {
-    margin-top: 20px;
+  .bl-editor {
+    padding: 16px;
+  }
+  .bl-outliner {
+    margin: 0 -16px -16px;
+  }
+  .bl-title .section-title {
+    font-size: 28px;
+  }
+  .bl-topbar .bl-menu {
+    display: none;
+  }
+  .bl-graph-sizer {
+    min-width: 480px;
+  }
+  .bl-render {
+    flex-direction: column;
+    text-align: center;
+  }
+  .bl-fields {
+    grid-template-columns: 1fr;
+  }
+  .bl-fields dt {
+    text-align: left;
   }
 }

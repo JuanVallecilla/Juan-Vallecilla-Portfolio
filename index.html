@@ -97,146 +97,251 @@
 
         <div class="first-move section-margin"></div>
 
-        <section class="first-section section left">
+        <section class="first-section section left" aria-labelledby="about-title">
           <div class="progress-wrapper progress-bar-wrapper-left">
             <div class="progress-bar background-one"></div>
           </div>
-          <div class="section-intro-wrapper border-one">
-            <h1 id="section-title" class="section-title">About Me</h1>
-            <span class="section-number color-one">01</span>
+
+          <div class="bl-topbar" aria-hidden="true">
+            <span class="bl-dot bl-dot-orange"></span>
+            <span class="bl-tab">Shader Editor</span>
+            <span class="bl-menu">View</span>
+            <span class="bl-menu">Select</span>
+            <span class="bl-menu">Add</span>
+            <span class="bl-menu">Node</span>
+            <span class="bl-crumb">01 · About Me</span>
           </div>
 
-          <div class="section-detail-wrapper">
-            <h3 class="section-heading">Nice to meet you, I'm Juan,</h3>
-            <p class="section-text">
-              I'm a developer and 3D modeler with a passion for creating interactive and visually stunning experiences. I have been interested in web
-              development for many years and enjoy exploring new technologies and frameworks to build dynamic and responsive websites.
-            </p>
-            <h3 class="section-heading">I inspired for creativity and self improvement</h3>
-            <p class="section-text">
-              In my free time, I enjoy creating 3D assets for use in the web and other media. I find the process of modeling, texturing, animating 3D
-              objects and implementing them into the web to be extremely rewarding. I'm constantly looking for ways to improve my skills in this areas
-              and I am a driven and creative individual with a strong passion for both web development and 3D modelling.
-            </p>
-
-            <h3 class="section-heading">Some of the technologies I use</h3>
-            <div class="technologies">
-              <i class="devicon-html5-plain-wordmark colored"></i>
-              <i class="devicon-css3-plain-wordmark colored"></i>
-              <i class="devicon-javascript-plain colored"></i>
-              <i class="devicon-mongodb-plain-wordmark colored"></i>
-              <i class="devicon-react-original-wordmark colored"></i>
-              <i class="devicon-nodejs-plain-wordmark colored"></i>
-              <i class="devicon-express-original-wordmark colored"></i>
-              <i class="devicon-git-plain-wordmark colored"></i>
-              <i class="devicon-maya-plain-wordmark colored"></i>
-              <i class="devicon-blender-original-wordmark colored"></i>
-              <i class="devicon-java-plain-wordmark colored"></i>
+          <div class="bl-editor">
+            <div class="bl-title">
+              <span class="bl-eyebrow">Node Tree</span>
+              <h1 id="about-title" class="section-title">About Me</h1>
             </div>
-            <!-- <p class="section-text">
-              My dream is to become a person who can create and design 3D assets to implement them to the web in order for users to have more unique
-              web experiences.
-            </p> -->
+
+            <!-- Node graph: every size is in container units, so the nodes and links scale together -->
+            <div class="bl-graph-scroll">
+              <div class="bl-graph-sizer">
+                <div class="bl-graph" role="img" aria-label="Node tree: Juan Vallecilla feeds Developer and 3D Modeler">
+                  <div class="bl-node" style="--x: 20; --y: 20; --w: 204" aria-hidden="true">
+                    <div class="bl-node-head bl-head-input">Juan Vallecilla</div>
+                    <div class="bl-node-row">Group Input</div>
+                    <div class="bl-node-row">Passion</div>
+                    <div class="bl-node-row">Curiosity</div>
+                    <div class="bl-node-row bl-node-note">Interactive, visually stunning experiences</div>
+                  </div>
+                  <div class="bl-node" style="--x: 300; --y: 18; --w: 214" aria-hidden="true">
+                    <div class="bl-node-head bl-head-shader">Developer</div>
+                    <div class="bl-node-row">Web Development</div>
+                    <div class="bl-node-row"><div class="bl-slider"><i style="width: 88%"></i></div></div>
+                    <div class="bl-node-row">Frameworks · Responsive</div>
+                  </div>
+                  <div class="bl-node" style="--x: 300; --y: 146; --w: 214" aria-hidden="true">
+                    <div class="bl-node-head bl-head-shader">3D Modeler</div>
+                    <div class="bl-node-row">Model · Texture · Animate</div>
+                    <div class="bl-node-row"><div class="bl-slider"><i style="width: 78%"></i></div></div>
+                    <div class="bl-node-row">Assets for the web</div>
+                  </div>
+                  <div class="bl-node" style="--x: 560; --y: 124; --w: 72" aria-hidden="true">
+                    <div class="bl-node-head bl-head-output">Output</div>
+                    <div class="bl-node-row">✓</div>
+                  </div>
+                  <svg class="bl-links" viewBox="0 0 640 270" aria-hidden="true">
+                    <path class="bl-link bl-link-yellow" d="M224 87 C 262 87, 262 59, 300 59" />
+                    <path class="bl-link bl-link-yellow" d="M224 113 C 262 113, 262 187, 300 187" />
+                    <path class="bl-link bl-link-violet" d="M514 85 C 542 85, 532 165, 560 165" />
+                    <path class="bl-link bl-link-violet" d="M514 213 C 542 213, 532 165, 560 165" />
+                    <circle class="bl-socket-yellow" cx="224" cy="87" r="5" />
+                    <circle class="bl-socket-yellow" cx="224" cy="113" r="5" />
+                    <circle class="bl-socket-yellow" cx="300" cy="59" r="5" />
+                    <circle class="bl-socket-yellow" cx="300" cy="187" r="5" />
+                    <circle class="bl-socket-violet" cx="514" cy="85" r="5" />
+                    <circle class="bl-socket-violet" cx="514" cy="213" r="5" />
+                    <circle class="bl-socket-violet" cx="560" cy="165" r="5" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bl-panel">
+            <div class="bl-panel-head"><span class="bl-dot bl-dot-blue"></span><span class="bl-tab">Properties</span><span class="bl-menu">Juan</span></div>
+            <div class="bl-panel-body">
+              <h3 class="bl-subhead">Nice to meet you, I'm Juan</h3>
+              <p class="section-text">
+                I'm a developer and 3D modeler with a passion for creating interactive and visually stunning experiences. I have been interested in
+                web development for many years and enjoy exploring new technologies and frameworks to build dynamic and responsive websites.
+              </p>
+              <h3 class="bl-subhead">I inspired for creativity and self improvement</h3>
+              <p class="section-text">
+                In my free time, I enjoy creating 3D assets for use in the web and other media. I find the process of modeling, texturing, animating
+                3D objects and implementing them into the web to be extremely rewarding. I'm constantly looking for ways to improve my skills in this
+                areas and I am a driven and creative individual with a strong passion for both web development and 3D modelling.
+              </p>
+              <h3 class="bl-subhead">Asset Library · Technologies I use</h3>
+              <ul class="bl-assets">
+                <li><i class="devicon-html5-plain colored" aria-hidden="true"></i>HTML5</li>
+                <li><i class="devicon-css3-plain colored" aria-hidden="true"></i>CSS3</li>
+                <li><i class="devicon-javascript-plain colored" aria-hidden="true"></i>JavaScript</li>
+                <li><i class="devicon-mongodb-plain colored" aria-hidden="true"></i>MongoDB</li>
+                <li><i class="devicon-react-original colored" aria-hidden="true"></i>React</li>
+                <li><i class="devicon-nodejs-plain colored" aria-hidden="true"></i>Node.js</li>
+                <li><i class="devicon-express-original" aria-hidden="true"></i>Express</li>
+                <li><i class="devicon-git-plain colored" aria-hidden="true"></i>Git</li>
+                <li><i class="devicon-maya-plain colored" aria-hidden="true"></i>Maya</li>
+                <li><i class="devicon-blender-original colored" aria-hidden="true"></i>Blender</li>
+                <li><i class="devicon-java-plain colored" aria-hidden="true"></i>Java</li>
+              </ul>
+            </div>
           </div>
         </section>
 
         <!-- SECOND SECTION -->
         <div class="second-move section-margin"></div>
 
-        <section class="second-section section right">
+        <section class="second-section section right" aria-labelledby="projects-title">
           <div class="progress-wrapper progress-bar-wrapper-right">
             <div class="progress-bar background-two"></div>
           </div>
-          <div class="section-intro-wrapper border-two">
-            <h1 id="section-title" class="section-title" data-heading="Projects">Projects</h1>
-            <span class="section-number color-two">02</span>
+
+          <div class="bl-topbar" aria-hidden="true">
+            <span class="bl-dot bl-dot-green"></span>
+            <span class="bl-tab">Outliner</span>
+            <span class="bl-menu">Filter</span>
+            <span class="bl-crumb">02 · Projects</span>
           </div>
 
-          <div class="section-detail-wrapper">
-            <div class="title-container">
-              <h3 class="section-heading"><a href="https://juan-yelpcamp.onrender.com" target="_blank">YelpCamp</a></h3>
-              <!-- <h5 class="section-heading"><a href="https://github.com/JuanVallecilla/YelpCamp_Project" target="_blank">Code</a></h5> -->
-              <div>
-                <a class="icon" target="_blank" rel="noopener noreferrer" class="hoverable" href="https://github.com/JuanVallecilla/YelpCamp_Project"
-                  ><i class="devicon-github-original"></i
-                ></a>
-              </div>
+          <div class="bl-editor bl-editor-plain">
+            <div class="bl-title">
+              <span class="bl-eyebrow">Scene Collection</span>
+              <h1 id="projects-title" class="section-title">Projects</h1>
             </div>
-            <p class="subhead">JavaScript, BootStrap, NodeJs, Express, MongoDB, PasspportJs</p>
-            <ul class="section-points">
-              <li>
-                <p>
-                  Designed and implemented YelpCamp (a Yelp style website for campsites) that supports user login authentication with
-                  username/password.
-                </p>
-              </li>
-              <li><p>Allows for creation, viewing, editing and deletion of posts and reviews.</p></li>
-              <li><p>users can view their profile and their listed campgrounds</p></li>
-              <li>
-                <p>
-                  Designed and implemented MongoDB infrastructure to store reviews/comments and relevant data associated with users and campsites.
-                </p>
-              </li>
-            </ul>
-            <div class="title-container">
-              <h3 class="section-heading">Self Balancing Robot</h3>
-              <!-- <h5 class="section-heading"><a href="https://github.com/JuanVallecilla/SelfBalancingRobot" target="_blank">Code</a></h5> -->
-              <div>
-                <a
-                  class="icon"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="hoverable"
-                  href="https://github.com/JuanVallecilla/SelfBalancingRobot"
-                  ><i class="devicon-github-original"></i
-                ></a>
-              </div>
-            </div>
-            <p class="subhead">C/C++</p>
-            <ul class="section-points">
-              <li>
-                <p>Designed and implemented a self‑balancing robot using an Arduino Mega and MPU6050 gyroscope/accelerometer.</p>
-              </li>
-              <li>
-                <p>
-                  3-axis gyroscope and accelerometer (MPU6050) communicates with the Arduino to know the current orientation of the robot and uses
-                  such information to correct itself.
-                </p>
-              </li>
-              <li><p>Robot is designed to start from a resting position and stop if it falls</p></li>
+            <ul class="bl-outliner">
+              <li class="bl-row bl-row-selected"><span class="bl-caret">▾</span><span class="bl-ico bl-ico-orange"></span>YelpCamp</li>
+              <li class="bl-row bl-row-child"><span class="bl-ico bl-ico-blue"></span>Login · Passport</li>
+              <li class="bl-row bl-row-child"><span class="bl-ico bl-ico-blue"></span>Posts &amp; Reviews · CRUD</li>
+              <li class="bl-row bl-row-child"><span class="bl-ico bl-ico-green"></span>MongoDB</li>
+              <li class="bl-row"><span class="bl-caret">▾</span><span class="bl-ico bl-ico-orange"></span>Self Balancing Robot</li>
+              <li class="bl-row bl-row-child"><span class="bl-ico bl-ico-blue"></span>Arduino Mega</li>
+              <li class="bl-row bl-row-child"><span class="bl-ico bl-ico-green"></span>MPU6050 Gyro</li>
             </ul>
           </div>
+
+          <article class="bl-panel">
+            <div class="bl-panel-head">
+              <span class="bl-dot bl-dot-blue"></span><span class="bl-tab">Properties</span><span class="bl-menu">YelpCamp</span>
+            </div>
+            <div class="bl-panel-body">
+              <div class="title-container">
+                <h3 class="section-heading"><a href="https://juan-yelpcamp.onrender.com" target="_blank" rel="noopener noreferrer">YelpCamp</a></h3>
+              </div>
+              <h4 class="bl-subhead">Stack</h4>
+              <p class="subhead">JavaScript, BootStrap, NodeJs, Express, MongoDB, PasspportJs</p>
+              <h4 class="bl-subhead">Details</h4>
+              <ul class="section-points">
+                <li>
+                  <p>
+                    Designed and implemented YelpCamp (a Yelp style website for campsites) that supports user login authentication with
+                    username/password.
+                  </p>
+                </li>
+                <li><p>Allows for creation, viewing, editing and deletion of posts and reviews.</p></li>
+                <li><p>users can view their profile and their listed campgrounds</p></li>
+                <li>
+                  <p>
+                    Designed and implemented MongoDB infrastructure to store reviews/comments and relevant data associated with users and campsites.
+                  </p>
+                </li>
+              </ul>
+              <div class="bl-buttons">
+                <a class="bl-button bl-button-primary" href="https://juan-yelpcamp.onrender.com" target="_blank" rel="noopener noreferrer">▶ Live demo</a>
+                <a class="bl-button" href="https://github.com/JuanVallecilla/YelpCamp_Project" target="_blank" rel="noopener noreferrer"
+                  ><i class="devicon-github-original" aria-hidden="true"></i> Source</a
+                >
+              </div>
+            </div>
+          </article>
+
+          <article class="bl-panel">
+            <div class="bl-panel-head">
+              <span class="bl-dot bl-dot-blue"></span><span class="bl-tab">Properties</span><span class="bl-menu">Self Balancing Robot</span>
+            </div>
+            <div class="bl-panel-body">
+              <div class="title-container">
+                <h3 class="section-heading">Self Balancing Robot</h3>
+              </div>
+              <h4 class="bl-subhead">Stack</h4>
+              <p class="subhead">C/C++</p>
+              <h4 class="bl-subhead">Details</h4>
+              <ul class="section-points">
+                <li>
+                  <p>Designed and implemented a self‑balancing robot using an Arduino Mega and MPU6050 gyroscope/accelerometer.</p>
+                </li>
+                <li>
+                  <p>
+                    3-axis gyroscope and accelerometer (MPU6050) communicates with the Arduino to know the current orientation of the robot and uses
+                    such information to correct itself.
+                  </p>
+                </li>
+                <li><p>Robot is designed to start from a resting position and stop if it falls</p></li>
+              </ul>
+              <div class="bl-buttons">
+                <a class="bl-button" href="https://github.com/JuanVallecilla/SelfBalancingRobot" target="_blank" rel="noopener noreferrer"
+                  ><i class="devicon-github-original" aria-hidden="true"></i> Source</a
+                >
+              </div>
+            </div>
+          </article>
         </section>
 
         <div class="third-move section-margin"></div>
 
-        <section class="third-section section left">
+        <section class="third-section section left" aria-labelledby="contact-title">
           <div class="progress-wrapper progress-bar-wrapper-left">
             <div class="progress-bar background-three"></div>
           </div>
 
-          <div class="section-intro-wrapper border-three">
-            <h1 id="section-title" class="section-title" data-heading="Projects">Contact</h1>
-            <span class="section-number color-three">03</span>
+          <div class="bl-topbar" aria-hidden="true">
+            <span class="bl-dot bl-dot-orange"></span>
+            <span class="bl-tab">Render Properties</span>
+            <span class="bl-crumb">03 · Contact</span>
           </div>
 
-          <div class="section-detail-wrapper">
-            <h3 class="section-heading">Reach Out!</h3>
-            <p class="section-text">I'm always looking for new opportunities!</p>
-            <div class="contact">
-              <img src="/me.png" width="175" height="175" alt="pictureofme" />
-              <div class="contact-name">
+          <div class="bl-editor bl-editor-plain">
+            <div class="bl-title">
+              <span class="bl-eyebrow">Render Result</span>
+              <h1 id="contact-title" class="section-title">Contact</h1>
+            </div>
+            <div class="bl-render">
+              <img src="/me.png" width="175" height="175" alt="Photo of Juan Manuel Vallecilla" />
+              <div>
                 <div class="name">Juan Manuel Vallecilla</div>
-                <u> <a href="mailto:juanmanuelvallecilla@hotmail.ca">juanmanuelvallecilla@hotmail.ca</a> </u>
+                <div class="bl-render-meta" aria-hidden="true">Frame 1 · Time 00:00.42 · Mem 24M</div>
+                <a class="bl-button bl-button-primary" href="mailto:juanmanuelvallecilla@hotmail.ca">F12 · Say hi</a>
               </div>
             </div>
-            <div class="socials">
-              <a target="_blank" rel="noopener noreferrer" class="hoverable" href="https://www.linkedin.com/in/juan-vallecilla/"
-                ><i class="devicon-linkedin-plain"></i
-              ></a>
-              <a target="_blank" rel="noopener noreferrer" class="hoverable" href="https://github.com/JuanVallecilla"
-                ><i class="devicon-github-original"></i
-              ></a>
+          </div>
+
+          <div class="bl-panel">
+            <div class="bl-panel-head"><span class="bl-dot bl-dot-blue"></span><span class="bl-tab">Output</span></div>
+            <div class="bl-panel-body">
+              <h3 class="bl-subhead">Reach Out!</h3>
+              <p class="section-text">I'm always looking for new opportunities!</p>
+              <dl class="bl-fields">
+                <dt>Email</dt>
+                <dd><a href="mailto:juanmanuelvallecilla@hotmail.ca">juanmanuelvallecilla@hotmail.ca</a></dd>
+                <dt>LinkedIn</dt>
+                <dd>
+                  <a href="https://www.linkedin.com/in/juan-vallecilla/" target="_blank" rel="noopener noreferrer"
+                    ><i class="devicon-linkedin-plain" aria-hidden="true"></i> /in/juan-vallecilla</a
+                  >
+                </dd>
+                <dt>GitHub</dt>
+                <dd>
+                  <a href="https://github.com/JuanVallecilla" target="_blank" rel="noopener noreferrer"
+                    ><i class="devicon-github-original" aria-hidden="true"></i> JuanVallecilla</a
+                  >
+                </dd>
+              </dl>
             </div>
           </div>
         </section>
