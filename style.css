@@ -175,8 +175,14 @@ svg {
 
 .preloader-error .preloader-percent,
 .preloader-error .preloader-bar,
-.preloader-error .spinner {
+.preloader-error .spinner-holder {
   display: none;
+}
+
+.spinner-holder {
+  width: 44.8px;
+  height: 44.8px;
+  will-change: transform;
 }
 
 .spinner {

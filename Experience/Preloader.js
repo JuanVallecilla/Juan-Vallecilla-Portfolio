@@ -1,8 +1,12 @@
 import { EventEmitter } from "events";
 import Experience from "./Experience";
+import * as THREE from "three";
 import GSAP from "gsap";
 import { roomScale, mobileResetRoomScale, lavaLight, lampLight } from "./Utils/Manager";
 import convertDivsToSpans from "./Utils/convertDivsToSpans";
+
+// Size of the 3D cube when it first appears, before it grows into the room.
+const CUBE_SCALE = { x: 0.1686525, y: 0.137235, z: 0.1372785 };
 
 export default class Preloader extends EventEmitter {
   constructor() {
@@ -22,8 +26,14 @@ export default class Preloader extends EventEmitter {
 
     this.world.on("worldisready", async () => {
       this.setAssets();
+      this.scaleFlag = true;
+      this.scale();
+      this.room.position.set(0, 0, 0);
       this.warmUp();
-      await this.experience.loadingScreen.hide();
+      await this.experience.loadingScreen.hide({
+        getTarget: () => this.cubeScreenRect(),
+        onReveal: () => this.roomChildren.Roomcube.scale.set(CUBE_SCALE.x, CUBE_SCALE.y, CUBE_SCALE.z),
+      });
       this.playIntro();
     });
   }
@@ -47,7 +57,39 @@ export default class Preloader extends EventEmitter {
     }
   }
 
-  // Plays automatically once the loader is gone: the cube pops in, then
+  // Where the 3D cube will sit on screen once it's shown, so the loader's
+  // spinner cube can land exactly on top of it.
+  cubeScreenRect() {
+    const cube = this.roomChildren.Roomcube;
+    const camera = this.camera.orthographicCamera;
+    const saved = cube.scale.clone();
+    cube.scale.set(CUBE_SCALE.x, CUBE_SCALE.y, CUBE_SCALE.z);
+    this.scene.updateMatrixWorld(true);
+    camera.updateMatrixWorld(true);
+
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    const v = new THREE.Vector3();
+    cube.traverse((child) => {
+      const position = child.geometry && child.geometry.attributes.position;
+      if (!position) return;
+      for (let i = 0; i < position.count; i++) {
+        v.fromBufferAttribute(position, i).applyMatrix4(child.matrixWorld).project(camera);
+        const x = ((v.x + 1) / 2) * this.sizes.width;
+        const y = ((1 - v.y) / 2) * this.sizes.height;
+        minX = Math.min(minX, x);
+        maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y);
+        maxY = Math.max(maxY, y);
+      }
+    });
+    cube.scale.copy(saved);
+    this.scene.updateMatrixWorld(true);
+
+    if (!isFinite(minX)) return null;
+    return { x: (minX + maxX) / 2, y: (minY + maxY) / 2, width: maxX - minX, height: maxY - minY };
+  }
+
+  // Plays once the loader's cube has landed on the 3D cube: the cube
   // spins and grows into the room while the hero text rises and the
   // furniture drops in piece by piece. No welcome text, no scroll needed.
   roomIntro() {
@@ -57,14 +99,8 @@ export default class Preloader extends EventEmitter {
         .set(".animatedis", { y: 0, yPercent: 100 })
         .set(".intro-text", { display: "none" })
         .set(this.room.position, { x: 0, y: 0, z: 0 })
-        .to(this.roomChildren.Roomcube.scale, {
-          x: 0.1686525,
-          y: 0.137235,
-          z: 0.1372785,
-          ease: "back.out(2.5)",
-        })
-        .to(".toggle-bar", { opacity: 1 }, "<")
-        .addLabel("same", "+=0.25")
+        .to(".toggle-bar", { opacity: 1 })
+        .addLabel("same", "<")
         .to(
           this.roomChildren.Roomcube.rotation,
           {

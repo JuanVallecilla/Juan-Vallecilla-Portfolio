@@ -55,14 +55,22 @@ export default class LoadingScreen {
     }
   }
 
-  // Fill the bar, then fade the overlay away. Resolves when it's gone.
-  hide() {
+  // Fill the bar, then hand off to the scene. With a target (the 3D cube's
+  // spot on screen), the spinner cube stops spinning, settles into the same
+  // pose and glides onto the 3D cube, and the overlay cross-fades into it.
+  // onReveal runs as the cross-fade starts so the 3D cube can appear.
+  hide({ getTarget, onReveal } = {}) {
     return new Promise((resolve) => {
       if (!this.element) {
+        if (onReveal) onReveal();
         resolve();
         return;
       }
       this.target = 1;
+      const holder = this.element.querySelector(".spinner-holder");
+      const spinner = this.element.querySelector(".spinner");
+      const details = [".preloader-title", ".preloader-bar", ".preloader-meta"];
+
       const timeline = GSAP.timeline({
         onComplete: () => {
           this.element.classList.add("hidden");
@@ -70,6 +78,7 @@ export default class LoadingScreen {
           resolve();
         },
       });
+
       timeline
         .to(this.display, {
           value: 1,
@@ -78,8 +87,47 @@ export default class LoadingScreen {
           overwrite: true,
           onUpdate: () => this.render(),
         })
-        .to(".preloader-wrapper", { opacity: 0, y: -12, duration: 0.4, ease: "power2.in" }, "+=0.15")
-        .to(this.element, { opacity: 0, duration: 0.6, ease: "power2.out" }, "-=0.1");
+        .to(details, { opacity: 0, y: 8, duration: 0.35, ease: "power2.in" }, "+=0.1");
+
+      const target = getTarget ? getTarget() : null;
+      if (target && holder && spinner) {
+        timeline.addLabel("settle", "<");
+        timeline.call(
+          () => {
+            // Freeze the spin where it is, then ease into the scene's pose.
+            const current = getComputedStyle(spinner).transform;
+            spinner.style.animation = "none";
+            spinner.style.transform = current;
+            void spinner.offsetWidth;
+            spinner.style.transition = "transform 0.7s cubic-bezier(0.45, 0, 0.2, 1)";
+            spinner.style.transform = SETTLED_POSE;
+          },
+          null,
+          "settle"
+        );
+
+        const rect = holder.getBoundingClientRect();
+        const dx = target.x - (rect.left + rect.width / 2);
+        const dy = target.y - (rect.top + rect.height / 2);
+        const scale = target.height / (SPINNER_EDGE * SETTLED_HEIGHT_FACTOR);
+
+        timeline
+          .to(holder, { x: dx, y: dy, scale, duration: 0.8, ease: "power2.inOut" }, "settle+=0.1")
+          .call(() => onReveal && onReveal())
+          .to(this.element, { opacity: 0, duration: 0.35, ease: "power1.out" });
+      } else {
+        timeline
+          .call(() => onReveal && onReveal())
+          .to(this.element, { opacity: 0, duration: 0.6, ease: "power2.out" });
+      }
     });
   }
 }
+
+// Spinner cube edge in px (see .spinner in style.css).
+const SPINNER_EDGE = 44.8;
+// Matches the room camera: looking down 30 degrees at a cube turned 45.
+const SETTLED_POSE = "rotateX(-30deg) rotateY(45deg)";
+// On-screen height of a cube in that pose, as a multiple of its edge:
+// sin(30) * sqrt(2) for the top face plus cos(30) for the front edge.
+const SETTLED_HEIGHT_FACTOR = Math.sin(Math.PI / 6) * Math.SQRT2 + Math.cos(Math.PI / 6);
