@@ -309,7 +309,7 @@ svg {
   --bl-head-input: #83314a;
   --bl-head-shader: #246283;
   --bl-head-output: #3c3c83;
-  --bl-head-glow: 0 0 0 transparent;
+  --bl-head-glow: 0px;
   --bl-window-glow: 0 40px 70px rgba(10, 10, 20, 0.45);
   --bl-title-glow: none;
 
@@ -355,7 +355,7 @@ svg {
   --bl-link-yellow: #ffb066;
   --bl-link-violet: #6fc4ff;
   --bl-link-glow: drop-shadow(0 0 4px rgba(255, 140, 60, 0.8));
-  --bl-head-glow: 0 0 22px;
+  --bl-head-glow: 22px;
   --bl-window-glow: 0 40px 80px rgba(0, 0, 10, 0.6), 0 0 0 1px rgba(131, 149, 205, 0.25), 0 0 60px rgba(131, 149, 205, 0.18);
   --bl-title-glow: 0 0 18px rgba(255, 123, 25, 0.55);
 }
@@ -406,6 +406,16 @@ svg {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* The day/night toggle now floats over dark panels too: give it its own
+   glass pill so the sun and moon icons stay readable. */
+.toggle-bar {
+  padding: 8px 12px;
+  border-radius: 100px;
+  background-color: var(--color-background-glass);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
 }
 
 /* Header bar --------------------------------------------------------------- */
@@ -498,16 +508,29 @@ svg {
   text-shadow: var(--bl-title-glow);
 }
 
-/* Node graph */
+/* Node graph. One design pixel is --u, 1/640 of the graph's width, so the
+   whole tree scales as one picture without needing SVG foreignObject. */
 .bl-graph-scroll {
   overflow-x: auto;
 }
 
-.bl-node-graph {
-  display: block;
+.bl-graph-sizer {
+  container-type: inline-size;
+}
+
+.bl-graph {
+  --u: calc(100cqw / 640);
+  position: relative;
+  aspect-ratio: 640 / 270;
+}
+
+.bl-links {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: auto;
+  height: 100%;
   overflow: visible;
+  pointer-events: none;
 }
 
 .bl-link {
@@ -522,47 +545,7 @@ svg {
   stroke: var(--bl-link-violet);
 }
 
-.bl-node {
-  border-radius: 7px;
-  background-color: var(--bl-node);
-  border: 1px solid var(--bl-node-border);
-  font-size: 12.5px;
-  color: var(--bl-text);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5);
-}
-
-.bl-node-head {
-  padding: 6px 10px;
-  border-radius: 6px 6px 0 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: #ffffff;
-}
-
-.bl-head-input {
-  background-color: var(--bl-head-input);
-  box-shadow: var(--bl-head-glow) #ff4f8a;
-}
-.bl-head-shader {
-  background-color: var(--bl-head-shader);
-  box-shadow: var(--bl-head-glow) #2bb0ff;
-}
-.bl-head-output {
-  background-color: var(--bl-head-output);
-  box-shadow: var(--bl-head-glow) #8a7bff;
-}
-
-.bl-node-row {
-  padding: 5px 12px;
-  border-top: 1px solid var(--bl-node-line);
-}
-
-.bl-node-note {
-  font-size: 11px;
-  color: var(--bl-text-dim);
-}
-
-.bl-sockets circle {
+.bl-links circle {
   stroke: var(--bl-node-border);
   stroke-width: 1.5;
 }
@@ -573,9 +556,70 @@ svg {
   fill: var(--bl-link-violet);
 }
 
+.bl-node {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u));
+  border-radius: calc(7 * var(--u));
+  background-color: var(--bl-node);
+  border: 1px solid var(--bl-node-border);
+  font-size: calc(12.5 * var(--u));
+  line-height: 1.2;
+  color: var(--bl-text);
+  box-shadow: 0 calc(8 * var(--u)) calc(18 * var(--u)) rgba(0, 0, 0, 0.5);
+}
+
+.bl-node-head {
+  display: flex;
+  align-items: center;
+  height: calc(28 * var(--u));
+  padding: 0 calc(10 * var(--u));
+  border-radius: calc(6 * var(--u)) calc(6 * var(--u)) 0 0;
+  font-size: calc(13 * var(--u));
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.bl-head-input {
+  background-color: var(--bl-head-input);
+  box-shadow: 0 0 var(--bl-head-glow) #ff4f8a;
+}
+.bl-head-shader {
+  background-color: var(--bl-head-shader);
+  box-shadow: 0 0 var(--bl-head-glow) #2bb0ff;
+}
+.bl-head-output {
+  background-color: var(--bl-head-output);
+  box-shadow: 0 0 var(--bl-head-glow) #8a7bff;
+}
+
+.bl-node-row {
+  display: flex;
+  align-items: center;
+  height: calc(26 * var(--u));
+  padding: 0 calc(12 * var(--u));
+  border-top: 1px solid var(--bl-node-line);
+  white-space: nowrap;
+}
+
+.bl-node-row .bl-slider {
+  flex: 1;
+}
+
+.bl-node-note {
+  height: auto;
+  padding-top: calc(5 * var(--u));
+  padding-bottom: calc(6 * var(--u));
+  font-size: calc(11 * var(--u));
+  color: var(--bl-text-dim);
+  white-space: normal;
+}
+
 .bl-slider {
-  height: 16px;
-  border-radius: 4px;
+  height: calc(16 * var(--u));
+  border-radius: calc(4 * var(--u));
   background: var(--bl-slider-track);
   overflow: hidden;
 }
@@ -583,7 +627,7 @@ svg {
 .bl-slider i {
   display: block;
   height: 100%;
-  border-radius: 4px;
+  border-radius: inherit;
   background: var(--bl-slider);
 }
 
@@ -972,8 +1016,11 @@ svg {
   .bl-title .section-title {
     font-size: 28px;
   }
-  .bl-node-graph {
-    min-width: 520px;
+  .bl-topbar .bl-menu {
+    display: none;
+  }
+  .bl-graph-sizer {
+    min-width: 480px;
   }
   .bl-render {
     flex-direction: column;
