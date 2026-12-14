@@ -20,8 +20,10 @@ export default class Preloader extends EventEmitter {
       this.device = device;
     });
 
-    this.world.on("worldisready", () => {
+    this.world.on("worldisready", async () => {
       this.setAssets();
+      this.warmUp();
+      await this.experience.loadingScreen.hide();
       this.playIntro();
     });
   }
@@ -36,26 +38,21 @@ export default class Preloader extends EventEmitter {
     this.roomChildren = this.experience.world.room.roomChildren;
   }
 
+  // Compile shaders and upload textures while the loader is still up, so the
+  // first visible frames of the intro don't stutter.
+  warmUp() {
+    const renderer = this.experience.renderer;
+    if (renderer && renderer.renderer) {
+      renderer.renderer.compile(this.scene, this.camera.orthographicCamera);
+    }
+  }
+
   cubeLoaderIntro() {
     return new Promise((resolve) => {
       this.timeline = new GSAP.timeline();
       this.timeline.set(".animatedis", { y: 0, yPercent: 100 });
-      this.timeline.to(".preloader", {
-        opacity: 0,
-        delay: 1,
-        onComplete: () => {
-          document.querySelector(".preloader").classList.add("hidden");
-        },
-      });
       if (this.device === "desktop") {
         this.timeline
-          .to(".preloader", {
-            delay: 1,
-            opacity: 0,
-            onComplete: () => {
-              document.querySelector(".preloader").classList.add("hidden");
-            },
-          })
           .to(this.roomChildren.Roomcube.scale, {
             x: 0.1686525,
             y: 0.137235,
