@@ -47,8 +47,9 @@ export default class Preloader extends EventEmitter {
     }
   }
 
-  // Goes straight from the loader into the room: the walls pop in, the
-  // hero text rises, and the furniture drops in piece by piece.
+  // Plays automatically once the loader is gone: the cube pops in, then
+  // spins and grows into the room while the hero text rises and the
+  // furniture drops in piece by piece. No welcome text, no scroll needed.
   roomIntro() {
     return new Promise((resolve) => {
       this.timeline = new GSAP.timeline();
@@ -56,16 +57,61 @@ export default class Preloader extends EventEmitter {
         .set(".animatedis", { y: 0, yPercent: 100 })
         .set(".intro-text", { display: "none" })
         .set(this.room.position, { x: 0, y: 0, z: 0 })
-        .set(this.roomChildren.Roomcube.scale, { x: 0, y: 0, z: 0 })
-        .set(this.camera.orthographicCamera.position, { y: 5.65 })
-        .to(this.roomChildren.Room.scale, {
+        .to(this.roomChildren.Roomcube.scale, {
+          x: 0.1686525,
+          y: 0.137235,
+          z: 0.1372785,
+          ease: "back.out(2.5)",
+        })
+        .to(".toggle-bar", { opacity: 1 }, "<")
+        .addLabel("same", "+=0.25")
+        .to(
+          this.roomChildren.Roomcube.rotation,
+          {
+            y: 2 * Math.PI + Math.PI / 4,
+          },
+          "same"
+        )
+        .to(
+          this.roomChildren.Roomcube.scale,
+          {
+            x: 0.985097,
+            y: 0.985097,
+            z: 0.985097,
+          },
+          "same"
+        )
+        .to(
+          this.camera.orthographicCamera.position,
+          {
+            y: 5.65,
+          },
+          "same"
+        )
+        .to(
+          this.roomChildren.Roomcube.position,
+          {
+            x: 0,
+            y: 0,
+            z: 0,
+          },
+          "same"
+        )
+        .set(this.roomChildren.Room.scale, {
           x: 1,
           y: 1,
           z: 1,
-          ease: "back.out(1.4)",
-          duration: 0.7,
         })
-        .to(".toggle-bar", { opacity: 1 }, "<")
+        .to(
+          this.roomChildren.Roomcube.scale,
+          {
+            x: 0,
+            y: 0,
+            z: 0,
+            duration: 1,
+          },
+          "introtext"
+        )
         .to(
           ".hero-main-title .animatedis",
           {
