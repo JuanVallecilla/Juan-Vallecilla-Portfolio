@@ -16,14 +16,32 @@
     <!--Preloader-->
     <div class="preloader">
       <div class="preloader-wrapper">
-        <div class="spinner">
-          <div></div>
-          <div></div>
-          <div></div>
-          <div></div>
-          <div></div>
-          <div></div>
+        <div class="spinner-holder" aria-hidden="true">
+          <div class="spinner">
+            <div></div>
+            <div></div>
+            <div></div>
+            <div></div>
+            <div></div>
+            <div></div>
+          </div>
         </div>
+        <p class="preloader-title">Juan Vallecilla</p>
+        <div
+          class="preloader-bar"
+          role="progressbar"
+          aria-label="Loading the 3D room"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        >
+          <div class="preloader-bar-fill"></div>
+        </div>
+        <div class="preloader-meta">
+          <span class="preloader-label">Loading the room</span>
+          <span class="preloader-percent">0%</span>
+        </div>
+        <button class="preloader-retry" type="button" hidden>Try again</button>
       </div>
     </div>
 

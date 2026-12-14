@@ -1,8 +1,12 @@
 import { EventEmitter } from "events";
 import Experience from "./Experience";
+import * as THREE from "three";
 import GSAP from "gsap";
 import { roomScale, mobileResetRoomScale, lavaLight, lampLight } from "./Utils/Manager";
 import convertDivsToSpans from "./Utils/convertDivsToSpans";
+
+// Size of the 3D cube when it first appears, before it grows into the room.
+const CUBE_SCALE = { x: 0.1686525, y: 0.137235, z: 0.1372785 };
 
 export default class Preloader extends EventEmitter {
   constructor() {
@@ -20,8 +24,16 @@ export default class Preloader extends EventEmitter {
       this.device = device;
     });
 
-    this.world.on("worldisready", () => {
+    this.world.on("worldisready", async () => {
       this.setAssets();
+      this.scaleFlag = true;
+      this.scale();
+      this.room.position.set(0, 0, 0);
+      this.warmUp();
+      await this.experience.loadingScreen.hide({
+        getTarget: () => this.cubeScreenRect(),
+        onReveal: () => this.roomChildren.Roomcube.scale.set(CUBE_SCALE.x, CUBE_SCALE.y, CUBE_SCALE.z),
+      });
       this.playIntro();
     });
   }
@@ -36,108 +48,59 @@ export default class Preloader extends EventEmitter {
     this.roomChildren = this.experience.world.room.roomChildren;
   }
 
-  cubeLoaderIntro() {
-    return new Promise((resolve) => {
-      this.timeline = new GSAP.timeline();
-      this.timeline.set(".animatedis", { y: 0, yPercent: 100 });
-      this.timeline.to(".preloader", {
-        opacity: 0,
-        delay: 1,
-        onComplete: () => {
-          document.querySelector(".preloader").classList.add("hidden");
-        },
-      });
-      if (this.device === "desktop") {
-        this.timeline
-          .to(".preloader", {
-            delay: 1,
-            opacity: 0,
-            onComplete: () => {
-              document.querySelector(".preloader").classList.add("hidden");
-            },
-          })
-          .to(this.roomChildren.Roomcube.scale, {
-            x: 0.1686525,
-            y: 0.137235,
-            z: 0.1372785,
-            ease: "back.out(2.5)",
-          })
-          .to(this.room.position, {
-            x: -1,
-            ease: "power1.out",
-            duration: 0.7,
-            // onComplete: resolve,
-          });
-      } else {
-        this.timeline
-          .to(this.roomChildren.Roomcube.scale, {
-            x: 0.1686525,
-            y: 0.137235,
-            z: 0.1372785,
-            ease: "back.out(2.5)",
-          })
-          .to(this.room.position, {
-            z: -1,
-            ease: "power1.out",
-            duration: 0.7,
-            // onComplete: resolve,
-          });
-      }
-      this.timeline
-        .to(".intro-text .animatedis", {
-          yPercent: 0,
-          stagger: 0.05,
-          ease: "back.out(2)",
-        })
-        .to(
-          ".arrow-svg-wrapper",
-          {
-            opacity: 1,
-          },
-          "visible"
-        )
-        .to(
-          ".toggle-bar",
-          {
-            opacity: 1,
-            onComplete: resolve,
-          },
-          "visible"
-        );
-    });
+  // Compile shaders and upload textures while the loader is still up, so the
+  // first visible frames of the intro don't stutter.
+  warmUp() {
+    const renderer = this.experience.renderer;
+    if (renderer && renderer.renderer) {
+      renderer.renderer.compile(this.scene, this.camera.orthographicCamera);
+    }
   }
 
-  PostLoaderIntro() {
-    return new Promise((resolve) => {
-      this.secondTimeline = new GSAP.timeline();
+  // Where the 3D cube will sit on screen once it's shown, so the loader's
+  // spinner cube can land exactly on top of it.
+  cubeScreenRect() {
+    const cube = this.roomChildren.Roomcube;
+    const camera = this.camera.orthographicCamera;
+    const saved = cube.scale.clone();
+    cube.scale.set(CUBE_SCALE.x, CUBE_SCALE.y, CUBE_SCALE.z);
+    this.scene.updateMatrixWorld(true);
+    camera.updateMatrixWorld(true);
 
-      this.secondTimeline
-        .to(
-          ".intro-text .animatedis",
-          {
-            yPercent: 100,
-            stagger: 0.05,
-            ease: "back.in(2)",
-          },
-          "fadeout"
-        )
-        .to(
-          ".arrow-svg-wrapper",
-          {
-            opacity: 0,
-          },
-          "fadeout"
-        )
-        .to(
-          this.room.position,
-          {
-            x: 0,
-            y: 0,
-            z: 0,
-            ease: "power1.out",
-          },
-          "same"
-        )
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    const v = new THREE.Vector3();
+    cube.traverse((child) => {
+      const position = child.geometry && child.geometry.attributes.position;
+      if (!position) return;
+      for (let i = 0; i < position.count; i++) {
+        v.fromBufferAttribute(position, i).applyMatrix4(child.matrixWorld).project(camera);
+        const x = ((v.x + 1) / 2) * this.sizes.width;
+        const y = ((1 - v.y) / 2) * this.sizes.height;
+        minX = Math.min(minX, x);
+        maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y);
+        maxY = Math.max(maxY, y);
+      }
+    });
+    cube.scale.copy(saved);
+    this.scene.updateMatrixWorld(true);
+
+    if (!isFinite(minX)) return null;
+    return { x: (minX + maxX) / 2, y: (minY + maxY) / 2, width: maxX - minX, height: maxY - minY };
+  }
+
+  // Plays once the loader's cube has landed on the 3D cube: the cube
+  // spins and grows into the room while the hero text rises and the
+  // furniture drops in piece by piece. No welcome text, no scroll needed.
+  roomIntro() {
+    return new Promise((resolve) => {
+      this.timeline = new GSAP.timeline();
+      this.timeline
+        .set(".animatedis", { y: 0, yPercent: 100 })
+        .set(".intro-text", { display: "none" })
+        .set(this.room.position, { x: 0, y: 0, z: 0 })
+        .to(".toggle-bar", { opacity: 1 })
+        .addLabel("same", "<")
         .to(
           this.roomChildren.Roomcube.rotation,
           {
@@ -347,49 +310,9 @@ export default class Preloader extends EventEmitter {
     });
   }
 
-  onScroll(e) {
-    if (e.deltaY > 0) {
-      this.removeEventListeners();
-      this.playPostLoaderIntro();
-    }
-  }
-  onTouch(e) {
-    this.initialY = e.touches[0].clientY;
-  }
-
-  onTouchMove(e) {
-    let currentY = e.touches[0].clientY;
-    let difference = this.initialY - currentY;
-    if (difference > 0) {
-      console.log("swipped up");
-      this.removeEventListeners();
-      this.playPostLoaderIntro();
-    }
-    this.initialY = null;
-  }
-
-  removeEventListeners() {
-    window.removeEventListener("wheel", this.scrollEvent);
-    window.removeEventListener("touchstart", this.touchStart);
-    window.removeEventListener("touchmove", this.touchMove);
-  }
-
   async playIntro() {
     this.scaleFlag = true;
-    await this.cubeLoaderIntro();
-    this.moveFlag = true;
-    this.scrollEvent = this.onScroll.bind(this);
-    this.touchStart = this.onTouch.bind(this);
-    this.touchMove = this.onTouchMove.bind(this);
-    window.addEventListener("wheel", this.scrollEvent);
-    window.addEventListener("touchstart", this.touchStart);
-    window.addEventListener("touchmove", this.touchMove);
-  }
-
-  // Second Intro
-  async playPostLoaderIntro() {
-    this.moveFlag = false;
-    await this.PostLoaderIntro();
+    await this.roomIntro();
     this.scaleFlag = false;
     this.emit("enablecontrols");
   }

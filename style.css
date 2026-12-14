@@ -92,21 +92,99 @@ svg {
 
 /* Preloader Itself ------------------------------------------------------------ */
 .preloader {
-  background-color: var(--color-background-loader);
+  /* Matches the scene's backdrop so the fade-out has no colour jump. */
+  background-color: #d9d9d9;
+  color: var(--color-text-light);
   width: 100%;
   height: 100vh;
+  height: 100dvh;
   position: fixed;
+  inset: 0;
   opacity: 1;
-  z-index: 99999999999999999;
+  z-index: 2147483000;
 }
 
 .preloader-wrapper {
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
   width: 100%;
   height: 100%;
 }
+
+.preloader-title {
+  margin-top: 40px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.preloader-bar {
+  margin-top: 18px;
+  width: min(240px, 60vw);
+  height: 3px;
+  border-radius: 3px;
+  background-color: rgba(27, 27, 27, 0.1);
+  overflow: hidden;
+}
+
+.preloader-bar-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--color-blue-light);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.preloader-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 10px;
+  width: min(240px, 60vw);
+  font-size: 12px;
+  opacity: 0.65;
+}
+
+.preloader-percent {
+  font-variant-numeric: tabular-nums;
+}
+
+.preloader-retry {
+  margin-top: 20px;
+  padding: 8px 20px;
+  border: 0;
+  border-radius: 100px;
+  background-color: var(--color-pink-light);
+  color: var(--color-text-light);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.preloader-error .preloader-meta {
+  width: min(320px, 80vw);
+  justify-content: center;
+  text-align: center;
+  opacity: 1;
+}
+
+.preloader-error .preloader-percent,
+.preloader-error .preloader-bar,
+.preloader-error .spinner-holder {
+  display: none;
+}
+
+.spinner-holder {
+  width: 44.8px;
+  height: 44.8px;
+  will-change: transform;
+}
+
 .spinner {
   width: 44.8px;
   height: 44.8px;
@@ -115,11 +193,11 @@ svg {
 }
 
 .spinner > div {
-  background-color: rgba(179, 179, 179, 0.2);
+  background-color: rgba(131, 149, 205, 0.15);
   height: 100%;
   position: absolute;
   width: 100%;
-  border: 2.2px solid #b3b3b3;
+  border: 2.2px solid var(--color-blue-light);
 }
 
 .spinner div:nth-of-type(1) {
@@ -163,6 +241,13 @@ svg {
     transform: rotate(45deg) rotateX(-385deg) rotateY(385deg);
   }
 }
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+    transform: rotate(45deg) rotateX(-25deg) rotateY(25deg);
+  }
+}
+
 /* Page Itself ------------------------------------------------------------ */
 .page {
   z-index: 99999;

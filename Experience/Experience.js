@@ -14,6 +14,7 @@ import World from "./World/World";
 import Controls from "./World/Controls";
 
 import Preloader from "./Preloader";
+import LoadingScreen from "./LoadingScreen";
 
 export default class Experience {
   static instance;
@@ -29,6 +30,7 @@ export default class Experience {
     this.camera = new Camera();
     this.renderer = new Renderer();
     this.resources = new Resources(assets);
+    this.loadingScreen = new LoadingScreen();
     this.theme = new Theme();
     this.world = new World();
     this.preloader = new Preloader();
