@@ -1,9 +1,6 @@
 import * as THREE from "three";
 import Experience from "../Experience";
 import GSAP from "gsap";
-import { PointLightHelper } from "three";
-import { RectAreaLightHelper } from "three/examples/jsm/helpers/RectAreaLightHelper.js";
-// import { roomLights } from "../Utils/Light";
 import { roomScale, lampLight, lavaLight } from "../Utils/Manager";
 
 export default class Room {
@@ -41,13 +38,13 @@ export default class Room {
       }
 
       if (mesh.name === "Hologram") {
-        mesh.material = new THREE.MeshPhysicalMaterial({
+        // See-through without "transmission" (see useCheapGlass below).
+        mesh.material = new THREE.MeshStandardMaterial({
           color: 0x4eaee7,
           metalness: 0.575,
           roughness: 0.8,
-          opacity: 1,
-          transmission: 0.7,
-          ior: 1,
+          transparent: true,
+          opacity: 0.75,
         });
         mesh.scale.set(0, 0, 0);
       }
@@ -69,10 +66,42 @@ export default class Room {
       this.roomChildren[mesh.name] = mesh;
     });
 
+    this.useCheapGlass();
+
     this.scene.add(this.actualRoom);
     this.actualRoom.attach(lampLight);
     this.actualRoom.attach(lavaLight);
     this.actualRoom.scale.set(roomScale.x, roomScale.y, roomScale.z);
+  }
+
+  // Glass from Blender arrives with "transmission", which makes three.js
+  // draw the whole room a second time, every frame, just to show what is
+  // behind the glass. Tinting what is already drawn behind it with the
+  // glass's colour looks the same and costs nothing extra.
+  useCheapGlass() {
+    this.actualRoom.traverse((child) => {
+      if (child.isMesh && child.material.transmission > 0) {
+        child.material = new THREE.MeshBasicMaterial({
+          color: child.material.color,
+          blending: THREE.MultiplyBlending,
+          transparent: true,
+          depthWrite: false,
+          toneMapped: false,
+        });
+      }
+    });
+
+    // The lava inside the lava lamp is drawn after its glass so that it
+    // keeps glowing instead of being tinted along with the wall behind it.
+    const lava = this.roomChildren.Bloops001;
+    if (lava) {
+      lava.traverse((child) => {
+        if (child.isMesh) {
+          child.material.transparent = true;
+          child.renderOrder = 1;
+        }
+      });
+    }
   }
 
   setAnimation() {

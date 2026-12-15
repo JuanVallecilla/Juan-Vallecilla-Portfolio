@@ -87,8 +87,10 @@ export default class Resources extends EventEmitter {
     this.video[asset.name] = video;
 
     const texture = new THREE.VideoTexture(video);
-    texture.minFilter = THREE.NearestFilter;
-    texture.magFilter = THREE.NearestFilter;
+    // Smooth rather than blocky when the monitor is drawn larger or smaller
+    // than the video itself.
+    texture.minFilter = THREE.LinearFilter;
+    texture.magFilter = THREE.LinearFilter;
     texture.generateMipmaps = false;
     texture.encoding = THREE.sRGBEncoding;
     this.videoTexture[asset.name] = texture;
