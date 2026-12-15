@@ -4,6 +4,7 @@ import * as THREE from "three";
 import GSAP from "gsap";
 import { roomScale, mobileResetRoomScale, lavaLight, lampLight } from "./Utils/Manager";
 import convertDivsToSpans from "./Utils/convertDivsToSpans";
+import prefersReducedMotion from "./Utils/motion";
 
 // Size of the 3D cube when it first appears, before it grows into the room.
 const CUBE_SCALE = { x: 0.1686525, y: 0.137235, z: 0.1372785 };
@@ -30,8 +31,9 @@ export default class Preloader extends EventEmitter {
       this.scale();
       this.room.position.set(0, 0, 0);
       this.warmUp();
+      // With reduced motion the loader simply fades out: no flying cube.
       await this.experience.loadingScreen.hide({
-        getTarget: () => this.cubeScreenRect(),
+        getTarget: prefersReducedMotion() ? null : () => this.cubeScreenRect(),
         onReveal: () => this.roomChildren.Roomcube.scale.set(CUBE_SCALE.x, CUBE_SCALE.y, CUBE_SCALE.z),
       });
       this.playIntro();
@@ -307,6 +309,12 @@ export default class Preloader extends EventEmitter {
           opacity: 1,
           onComplete: resolve,
         });
+
+      // Reduced motion: skip the build-up and show the finished room.
+      if (prefersReducedMotion()) {
+        this.timeline.progress(1);
+        resolve();
+      }
     });
   }
 

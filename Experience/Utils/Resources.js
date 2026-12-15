@@ -37,7 +37,8 @@ export default class Resources extends EventEmitter {
     this.loaders = {};
     this.loaders.gltfLoader = new GLTFLoader();
     this.loaders.dracoLoader = new DRACOLoader();
-    this.loaders.dracoLoader.setDecoderPath("/draco/");
+    // The glTF-only build of the Draco decoder: smaller than the full one.
+    this.loaders.dracoLoader.setDecoderPath("/draco/gltf/");
     this.loaders.gltfLoader.setDRACOLoader(this.loaders.dracoLoader);
   }
 

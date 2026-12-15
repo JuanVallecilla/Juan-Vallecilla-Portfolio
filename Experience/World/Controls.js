@@ -2,9 +2,9 @@ import * as THREE from "three";
 import GSAP from "gsap";
 import Experience from "../Experience";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-// import { roomLights } from "../Utils/Light.js";
 import { roomScale, originPosition, mobileResetRoomScale } from "../Utils/Manager";
 import ASScroll from "@ashthornton/asscroll";
+import prefersReducedMotion from "../Utils/motion";
 
 // How much of the remaining distance the page covers each frame when
 // scrolled by touch on a phone or tablet: lower glides more, higher follows
@@ -29,6 +29,10 @@ export default class Controls {
     this.zoom = {
       zoomValue: this.camera.orthographicCamera.zoom,
     };
+
+    // Reduced motion: no easing after the wheel or finger stops, and the room
+    // moves only while the page scrolls instead of catching up afterwards.
+    this.reduceMotion = prefersReducedMotion();
 
     GSAP.registerPlugin(ScrollTrigger);
     // Phones resize the window whenever the address bar slides in or out
@@ -63,9 +67,10 @@ export default class Controls {
     const touchOnly = ScrollTrigger.isTouch === 1;
     const asscroll = new ASScroll({
       disableRaf: true,
+      ...(this.reduceMotion ? { ease: 1 } : {}),
       // The browser still does the swiping, with its own momentum; ASScroll
       // eases the page after it, the way it eases the mouse wheel on desktop.
-      ...(touchOnly ? { touchScrollType: "transform", touchEase: TOUCH_SCROLL_EASE } : {}),
+      ...(touchOnly ? { touchScrollType: "transform", touchEase: this.reduceMotion ? 1 : TOUCH_SCROLL_EASE } : {}),
     });
 
     if (touchOnly) {
@@ -134,6 +139,11 @@ export default class Controls {
     this.asscroll = this.setupASScroll();
   }
 
+  // How long the scroll animations take to catch up with the page (seconds).
+  scrub(seconds) {
+    return this.reduceMotion ? true : seconds;
+  }
+
   setScrollTrigger() {
     this.scroll = GSAP.matchMedia();
     this.scroll.add(
@@ -158,7 +168,7 @@ export default class Controls {
               // markers: true,
               start: "top top",
               end: "bottom bottom",
-              scrub: 0.8,
+              scrub: this.scrub(0.8),
               invalidateOnRefresh: true,
             },
           }).fromTo(
@@ -178,7 +188,7 @@ export default class Controls {
               // markers: true,
               start: "top top",
               end: "bottom bottom",
-              scrub: 0.8,
+              scrub: this.scrub(0.8),
               invalidateOnRefresh: true,
             },
           })
@@ -204,7 +214,7 @@ export default class Controls {
               // markers: true,
               start: "top top",
               end: "bottom bottom",
-              scrub: 0.8,
+              scrub: this.scrub(0.8),
               invalidateOnRefresh: true,
             },
           })
@@ -241,7 +251,7 @@ export default class Controls {
               // markers: true,
               start: "top top",
               end: "bottom bottom",
-              scrub: 0.8,
+              scrub: this.scrub(0.8),
               // invalidateOnRefresh: true,
             },
             // remove this if I dont want first animation when scrolling
@@ -257,7 +267,7 @@ export default class Controls {
               // markers: true,
               start: "top top",
               end: "bottom bottom",
-              scrub: 0.8,
+              scrub: this.scrub(0.8),
               invalidateOnRefresh: true,
             },
           })
@@ -284,7 +294,7 @@ export default class Controls {
               // markers: true,
               start: "top top",
               end: "bottom bottom",
-              scrub: 0.8,
+              scrub: this.scrub(0.8),
               invalidateOnRefresh: true,
             },
           })
@@ -321,7 +331,7 @@ export default class Controls {
                 start: "top bottom",
                 end: "top top",
                 // markers: true,
-                scrub: 0.6,
+                scrub: this.scrub(0.6),
               },
             });
             GSAP.to(section, {
@@ -331,7 +341,7 @@ export default class Controls {
                 start: "bottom bottom",
                 end: "bottom top",
                 // markers: true,
-                scrub: 0.6,
+                scrub: this.scrub(0.6),
               },
             });
           } else {
@@ -342,7 +352,7 @@ export default class Controls {
                 start: "top bottom",
                 end: "top top",
                 // markers: true,
-                scrub: 0.6,
+                scrub: this.scrub(0.6),
               },
             });
             GSAP.to(section, {
@@ -352,7 +362,7 @@ export default class Controls {
                 start: "bottom bottom",
                 end: "bottom top",
                 // markers: true,
-                scrub: 0.6,
+                scrub: this.scrub(0.6),
               },
             });
           }
@@ -362,7 +372,7 @@ export default class Controls {
               trigger: section,
               start: "top top",
               end: "bottom bottom",
-              scrub: 0.5,
+              scrub: this.scrub(0.5),
               pin: this.progressWrapper,
               pinSpacing: false,
             },
@@ -376,7 +386,7 @@ export default class Controls {
             // markers: true,
             start: "top top",
             end: "bottom bottom",
-            scrub: 0.8,
+            scrub: this.scrub(0.8),
             invalidateOnRefresh: true,
           },
         }).to(this.circleOne.scale, {
@@ -391,7 +401,7 @@ export default class Controls {
             // markers: true,
             start: "top top",
             end: "bottom bottom",
-            scrub: 0.8,
+            scrub: this.scrub(0.8),
             invalidateOnRefresh: true,
           },
         }).to(this.circleTwo.scale, {
@@ -407,7 +417,7 @@ export default class Controls {
             // markers: true,
             start: "top top",
             end: "bottom bottom",
-            scrub: 0.8,
+            scrub: this.scrub(0.8),
             invalidateOnRefresh: true,
           },
         }).to(this.circleThree.scale, {
@@ -425,19 +435,23 @@ export default class Controls {
           },
         });
 
+        // Reduced motion: appear at once. (Not 0, which GSAP would apply
+        // straight away instead of when the Contact section is reached.)
+        const popIn = this.reduceMotion ? 0.01 : 1;
+
         this.console = GSAP.to(this.roomChildren.Console.scale, {
           x: 1,
           y: 1,
           z: 1,
           ease: "back.out(2)",
-          duration: 1,
+          duration: popIn,
         });
 
         this.hologram = GSAP.to(this.roomChildren.Hologram.scale, {
           x: 1,
           y: 1,
           z: 1,
-          duration: 1,
+          duration: popIn,
         });
 
         this.plane = GSAP.to(this.roomChildren.Plane005.scale, {
@@ -445,7 +459,7 @@ export default class Controls {
           y: 1,
           z: 1,
           ease: "back.out(2)",
-          duration: 1,
+          duration: popIn,
         });
 
         this.secondPartTimeline.add(this.console, " -= 0.2");
