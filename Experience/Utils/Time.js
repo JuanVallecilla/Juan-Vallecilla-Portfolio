@@ -1,4 +1,5 @@
 import { EventEmitter } from "events";
+import GSAP from "gsap";
 
 export default class Time extends EventEmitter {
   constructor() {
@@ -8,7 +9,11 @@ export default class Time extends EventEmitter {
     this.elapsed = 0;
     this.delta = 16;
 
-    this.update();
+    // Each frame runs on GSAP's ticker, after GSAP has moved the page and the
+    // scroll animations for that frame, so the room is drawn in step with
+    // them. It also keeps the smooth scrolling even: GSAP reads the time at
+    // the same point of every frame instead of after the room is drawn.
+    GSAP.ticker.add(() => this.update());
   }
 
   update() {
@@ -18,6 +23,5 @@ export default class Time extends EventEmitter {
     this.elapsed = this.current - this.start;
 
     this.emit("update");
-    window.requestAnimationFrame(() => this.update());
   }
 }
