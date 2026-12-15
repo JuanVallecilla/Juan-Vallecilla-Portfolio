@@ -5,7 +5,42 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.15.1/devicon.min.css" />
     <link rel="icon" type="image/svg+xml" href="/cube.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Juan Manuel Vallecilla</title>
+    <title>Juan Vallecilla · Developer &amp; 3D Modeler</title>
+    <meta
+      name="description"
+      content="Portfolio of Juan Vallecilla, developer and 3D modeler. Scroll through a 3D model of my room, built in Blender and Three.js, to see my projects."
+    />
+    <link rel="canonical" href="https://www.juanvallecilla.ca/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#d9d9d9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#9395c0" media="(prefers-color-scheme: dark)" />
+
+    <!-- Link previews (LinkedIn, iMessage, Slack, X, Discord...) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.juanvallecilla.ca/" />
+    <meta property="og:site_name" content="Juan Vallecilla" />
+    <meta property="og:title" content="Juan Vallecilla · Developer &amp; 3D Modeler" />
+    <meta
+      property="og:description"
+      content="Scroll through a 3D model of my room, built in Blender and Three.js, to see my projects and get in touch."
+    />
+    <meta property="og:image" content="https://www.juanvallecilla.ca/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A 3D model of Juan's room: a desk with an ultrawide monitor, a bed, posters and a lava lamp" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Juan Manuel Vallecilla",
+        "url": "https://www.juanvallecilla.ca/",
+        "jobTitle": "Developer and 3D Modeler",
+        "sameAs": ["https://www.linkedin.com/in/juan-vallecilla/", "https://github.com/JuanVallecilla"]
+      }
+    </script>
   </head>
   <body class="light-theme">
     <div class="experience">
@@ -47,7 +82,7 @@
 
     <div class="page" asscroll-container>
       <div class="toggle-bar">
-        <div class="sun-wrapper">
+        <div class="sun-wrapper" aria-hidden="true">
           <svg xmlns="http://www.w3.org/2000/svg" height="24" width="24">
             <path
               fill="currentColor"
@@ -55,10 +90,10 @@
             />
           </svg>
         </div>
-        <button class="toggle-button">
-          <div class="toggle-circle"></div>
+        <button class="toggle-button" type="button" aria-label="Night mode" aria-pressed="false">
+          <span class="toggle-circle"></span>
         </button>
-        <div class="moon-wrapper">
+        <div class="moon-wrapper" aria-hidden="true">
           <svg xmlns="http://www.w3.org/2000/svg" height="24" width="24">
             <path
               fill="currentColor"
@@ -74,7 +109,7 @@
             <!--Introdution-->
             <div class="intro-text">Welcome to my portfolio!</div>
 
-            <div class="arrow-svg-wrapper">
+            <div class="arrow-svg-wrapper" aria-hidden="true">
               <svg xmlns="http://www.w3.org/2000/svg" height="24" width="24">
                 <path
                   fill="currentColor"
@@ -99,7 +134,7 @@
 
         <section class="first-section section left" aria-labelledby="about-title">
           <div class="progress-wrapper progress-bar-wrapper-left">
-            <div class="progress-bar background-one"></div>
+            <div class="progress-bar"></div>
           </div>
 
           <div class="bl-topbar" aria-hidden="true">
@@ -115,7 +150,7 @@
           <div class="bl-editor">
             <div class="bl-title">
               <span class="bl-eyebrow">Node Tree</span>
-              <h1 id="about-title" class="section-title">About Me</h1>
+              <h2 id="about-title" class="section-title">About Me</h2>
             </div>
 
             <!-- Node graph: every size is in container units, so the nodes and links scale together -->
@@ -200,7 +235,7 @@
 
         <section class="second-section section right" aria-labelledby="projects-title">
           <div class="progress-wrapper progress-bar-wrapper-right">
-            <div class="progress-bar background-two"></div>
+            <div class="progress-bar"></div>
           </div>
 
           <div class="bl-topbar" aria-hidden="true">
@@ -213,7 +248,7 @@
           <div class="bl-editor bl-editor-plain">
             <div class="bl-title">
               <span class="bl-eyebrow">Scene Collection</span>
-              <h1 id="projects-title" class="section-title">Projects</h1>
+              <h2 id="projects-title" class="section-title">Projects</h2>
             </div>
             <ul class="bl-outliner">
               <li class="bl-row bl-row-selected"><span class="bl-caret">▾</span><span class="bl-ico bl-ico-orange"></span>YelpCamp</li>
@@ -297,7 +332,7 @@
 
         <section class="third-section section left" aria-labelledby="contact-title">
           <div class="progress-wrapper progress-bar-wrapper-left">
-            <div class="progress-bar background-three"></div>
+            <div class="progress-bar"></div>
           </div>
 
           <div class="bl-topbar" aria-hidden="true">
@@ -309,7 +344,7 @@
           <div class="bl-editor bl-editor-plain">
             <div class="bl-title">
               <span class="bl-eyebrow">Render Result</span>
-              <h1 id="contact-title" class="section-title">Contact</h1>
+              <h2 id="contact-title" class="section-title">Contact</h2>
             </div>
             <div class="bl-render">
               <img src="/me.png" width="175" height="175" alt="Photo of Juan Manuel Vallecilla" />

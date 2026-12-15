@@ -6,7 +6,7 @@
   box-sizing: border-box;
 }
 
-htlm,
+html,
 body {
   font-family: "Montserrat", sans-serif;
 }
@@ -16,6 +16,7 @@ body {
 } */
 
 h1,
+h2,
 section,
 p,
 span,
@@ -35,9 +36,6 @@ svg {
   --color-blue-light: #8395cd;
   --color-shadow-light: #faf4e5;
   --color-shadow-outline-light: #bfafb2;
-  --color-one-light: #9fd3c7;
-  --color-two-light: #385170;
-  --color-three-light: #142d4c;
 
   /* Dark Theme */
   --color-text-dark: #faf4e5;
@@ -56,9 +54,6 @@ svg {
   --color-blue: var(--color-blue-light);
   --color-shadow: var(--color-shadow-light);
   --color-shadow-outline: var(--color-shadow-outline-light);
-  --color-one: var(--color-one-light);
-  --color-two: var(--color-two-light);
-  --color-three: var(--color-three-light);
 }
 .dark-theme {
   --color-text: var(--color-text-dark);
@@ -69,9 +64,6 @@ svg {
   --color-blue: var(--color-text-dark);
   --color-shadow: var(--color-shadow-dark);
   --color-shadow-outline: var(--color-shadow-outline-dark);
-  --color-one: var(--color-text-dark);
-  --color-two: var(--color-text-dark);
-  --color-three: var(var(--color-text-dark));
 }
 
 /* Experience ------------------------------------------------------------ */
@@ -1026,40 +1018,6 @@ svg {
   color: var(--color-text);
 }
 
-.background-one {
-  background-color: var(--color-one);
-}
-.color-one {
-  color: var(--color-one);
-}
-
-.border-one {
-  border-color: var(--color-one);
-}
-
-.background-two {
-  background-color: var(--color-two);
-}
-.color-two {
-  color: var(--color-two);
-}
-
-.border-two {
-  border-color: var(--color-two);
-}
-
-.background-three {
-  background-color: var(--color-three);
-}
-
-.color-three {
-  color: var(--color-three);
-}
-
-.border-three {
-  border-color: var(--color-three);
-}
-
 /*Media Queries */
 @media (max-width: 968px) {
   .section {
@@ -1121,4 +1079,70 @@ svg {
   .bl-fields dt {
     text-align: left;
   }
+}
+
+/* Reduced motion ------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .arrow-svg-wrapper {
+    animation: none;
+  }
+}
+
+/* Night loader: matches the night scene's backdrop, so the loader fades into
+   the room without a flash of light grey. */
+.dark-theme .preloader {
+  background-color: #9395c0;
+}
+
+.dark-theme .preloader-bar-fill {
+  background-color: #faf4e5;
+}
+
+.dark-theme .spinner > div {
+  background-color: rgba(250, 244, 229, 0.15);
+  border-color: #faf4e5;
+}
+
+/* Without WebGL ---------------------------------------------------------------
+   main.js adds .no-webgl when the 3D room can't run on this device: the page
+   scrolls normally over a still picture of the room. */
+.no-webgl .experience {
+  /* Same framing as the 3D camera: the room scales with the screen height. */
+  background: #d9d9d9 url("/room-day.webp") no-repeat center / auto 100%;
+}
+
+.no-webgl.dark-theme .experience {
+  background-color: #9395c0;
+  background-image: url("/room-night.webp");
+}
+
+@media (max-width: 968px) {
+  /* Phones show the room smaller, as the 3D version does, and never wider
+     than the screen. */
+  .no-webgl .experience {
+    background-size: auto min(59%, 113vw);
+  }
+}
+
+.no-webgl .experience-canvas,
+.no-webgl .intro-text,
+.no-webgl .progress-wrapper {
+  display: none;
+}
+
+.no-webgl .page {
+  position: relative;
+  z-index: 1;
+  height: auto;
+  overflow: visible;
+}
+
+.no-webgl .toggle-bar,
+.no-webgl .arrow-svg-wrapper {
+  opacity: 1;
+}
+
+/* Less empty space between sections: there's no camera move to scroll through. */
+.no-webgl .section-margin {
+  height: 60vh;
 }

@@ -26,6 +26,12 @@ export default class World extends EventEmitter {
       this.floor = new Floor();
       this.room = new Room();
       // this.controls = new Controls();
+      // Start in the saved or device theme. The loader still covers the
+      // scene while the lights change.
+      if (this.theme.theme === "dark") {
+        this.themeSwitcher("dark");
+        this.lightsOn("dark");
+      }
       this.emit("worldisready");
     });
 
@@ -42,7 +48,7 @@ export default class World extends EventEmitter {
   }
 
   lightsOn(theme) {
-    if (this.room.actualRoom) {
+    if (this.room && this.room.actualRoom) {
       this.room.lightsOn(theme);
     }
   }
