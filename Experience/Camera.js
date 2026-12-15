@@ -1,6 +1,5 @@
 import * as THREE from "three";
 import Experience from "./Experience";
-import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
 export default class Camera {
   constructor() {
@@ -11,7 +10,6 @@ export default class Camera {
 
     this.createPerspectiveCamera();
     this.createOrthographicCamera();
-    this.setOrbitControls();
   }
 
   createPerspectiveCamera() {
@@ -53,12 +51,6 @@ export default class Camera {
     // this.scene.add(axesHelper);
   }
 
-  setOrbitControls() {
-    this.controls = new OrbitControls(this.perspectiveCamera, this.canvas);
-    this.controls.enableDamping = true;
-    this.controls.enableZoom = false;
-  }
-
   resize() {
     // This handles the updating the Perpective Camera on Resize
     this.perspectiveCamera.aspect = this.sizes.aspect;
@@ -74,8 +66,6 @@ export default class Camera {
 
   update() {
     // console.log(this.perspectiveCamera.position);
-    this.controls.update();
-
     // this.helper.matrixWorldNeedsUpdate = true;
     // this.helper.update();
     // this.helper.position.copy(this.orthographicCamera.position);
