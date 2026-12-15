@@ -6,6 +6,11 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { roomScale, originPosition, mobileResetRoomScale } from "../Utils/Manager";
 import ASScroll from "@ashthornton/asscroll";
 
+// How much of the remaining distance the page covers each frame when
+// scrolled by touch on a phone or tablet: lower glides more, higher follows
+// the finger more tightly. (The mouse wheel uses ASScroll's default, 0.075.)
+const TOUCH_SCROLL_EASE = 0.1;
+
 export default class Controls {
   constructor() {
     this.experience = new Experience();
@@ -26,20 +31,39 @@ export default class Controls {
     };
 
     GSAP.registerPlugin(ScrollTrigger);
+    // Phones resize the window whenever the address bar slides in or out
+    // while scrolling. Re-measuring every trigger for that made the room snap
+    // at the end of each swipe, so only re-measure for real changes, such as
+    // rotating the phone. (Only applies to touch-only devices.)
+    ScrollTrigger.config({ ignoreMobileResize: true });
 
     document.querySelector(".page").style.overflow = "visible";
 
-    if (!/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
-      this.setSmoothScroll();
-    }
+    // Smooth scrolling everywhere. Phones and tablets used to fall back to
+    // plain native scrolling, which felt snappy next to the eased desktop
+    // scroll.
+    this.setSmoothScroll();
     this.setScrollTrigger();
   }
 
   setupASScroll() {
     // https://github.com/ashthornton/asscroll
+    // Phones and tablets: touch is the only input. (Laptops with a touch
+    // screen also have a mouse and keep the desktop setup.)
+    const touchOnly = ScrollTrigger.isTouch === 1;
     const asscroll = new ASScroll({
       disableRaf: true,
+      // The browser still does the swiping, with its own momentum; ASScroll
+      // eases the page after it, the way it eases the mouse wheel on desktop.
+      ...(touchOnly ? { touchScrollType: "transform", touchEase: TOUCH_SCROLL_EASE } : {}),
     });
+
+    if (touchOnly) {
+      // ASScroll pins the page to the viewport at height 100%. Make it as tall
+      // as the viewport gets, so sections aren't cut off at the bottom while
+      // the phone's address bar is hidden. Browsers without lvh keep 100%.
+      asscroll.containerElement.style.height = "100lvh";
+    }
 
     GSAP.ticker.add(asscroll.update);
 
@@ -77,7 +101,16 @@ export default class Controls {
     });
 
     asscroll.on("update", ScrollTrigger.update);
-    ScrollTrigger.addEventListener("refresh", asscroll.resize);
+    ScrollTrigger.addEventListener("refresh", () => {
+      asscroll.resize();
+      // On touch screens the browser's own scroll position drives ASScroll.
+      // A refresh (e.g. rotating the phone) puts ASScroll back where it was
+      // without moving the browser's scroll, so line the two up again;
+      // otherwise the page jumps on the next swipe.
+      if (touchOnly) {
+        window.scrollTo(0, asscroll.targetPos);
+      }
+    });
 
     requestAnimationFrame(() => {
       asscroll.enable({

@@ -79,6 +79,10 @@ svg {
   position: fixed;
   width: 100vw;
   height: 100vh;
+  /* As tall as the viewport gets (phone address bar hidden), so the canvas
+     still covers the screen when the bar slides away and never has to
+     resize while scrolling. Sizes.js reads this height. */
+  height: 100lvh;
 }
 
 .experience-canvas {
