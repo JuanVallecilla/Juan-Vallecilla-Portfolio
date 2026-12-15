@@ -44,6 +44,16 @@ export default class Controls {
     // scroll.
     this.setSmoothScroll();
     this.setScrollTrigger();
+
+    // A refresh (window resize, phone rotation) restores the zoom tween
+    // without running its onUpdate, which left the camera at zoom 1 when it
+    // happened past the Projects section. Re-apply the zoom afterwards.
+    ScrollTrigger.addEventListener("refresh", () => this.applyZoom());
+  }
+
+  applyZoom() {
+    this.camera.orthographicCamera.zoom = this.zoom.zoomValue;
+    this.camera.orthographicCamera.updateProjectionMatrix();
   }
 
   setupASScroll() {
@@ -176,10 +186,7 @@ export default class Controls {
               this.zoom,
               {
                 zoomValue: 2.5,
-                onUpdate: () => {
-                  this.camera.orthographicCamera.zoom = this.zoom.zoomValue;
-                  this.camera.orthographicCamera.updateProjectionMatrix();
-                },
+                onUpdate: () => this.applyZoom(),
               },
               "second"
             )
@@ -258,10 +265,7 @@ export default class Controls {
               this.zoom,
               {
                 zoomValue: 2, // 2.5
-                onUpdate: () => {
-                  this.camera.orthographicCamera.zoom = this.zoom.zoomValue;
-                  this.camera.orthographicCamera.updateProjectionMatrix();
-                },
+                onUpdate: () => this.applyZoom(),
               },
               "second"
             )
