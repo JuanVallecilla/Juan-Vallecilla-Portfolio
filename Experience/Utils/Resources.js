@@ -2,7 +2,7 @@ import * as THREE from "three";
 
 import { EventEmitter } from "events";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
+import { DRACOLoader, DRACO_GLTF_CONFIG } from "three/examples/jsm/loaders/DRACOLoader.js";
 
 // How long to wait for the screen video before giving up on it and
 // starting anyway. The room is usable without it, so it must never block.
@@ -37,8 +37,10 @@ export default class Resources extends EventEmitter {
     this.loaders = {};
     this.loaders.gltfLoader = new GLTFLoader();
     this.loaders.dracoLoader = new DRACOLoader();
-    // The glTF-only build of the Draco decoder: smaller than the full one.
-    this.loaders.dracoLoader.setDecoderPath("/draco/gltf/");
+    // The glTF-only build of the Draco decoder (smaller than the full one), as
+    // shipped with three.js. The build puts it in /assets with a name that
+    // changes with its content, so browsers can cache it for a year.
+    this.loaders.dracoLoader.setDecoderPath(DRACO_GLTF_CONFIG);
     this.loaders.gltfLoader.setDRACOLoader(this.loaders.dracoLoader);
   }
 
@@ -93,7 +95,7 @@ export default class Resources extends EventEmitter {
     texture.minFilter = THREE.LinearFilter;
     texture.magFilter = THREE.LinearFilter;
     texture.generateMipmaps = false;
-    texture.encoding = THREE.sRGBEncoding;
+    texture.colorSpace = THREE.SRGBColorSpace;
     this.videoTexture[asset.name] = texture;
 
     let done = false;
