@@ -257,6 +257,56 @@ svg {
   position: relative;
 }
 
+/* On computers the browser's scrollbar is hidden and a thin handle shows
+   instead (Experience/Utils/Scrollbar.js), as with ASScroll before. */
+html.custom-scrollbar {
+  scrollbar-width: none;
+}
+
+html.custom-scrollbar::-webkit-scrollbar,
+html.custom-scrollbar body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.scrollbar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 20px;
+  height: 100%;
+  /* Above the page, below the loading screen. */
+  z-index: 100000;
+}
+
+.scrollbar-handle {
+  width: 10px;
+  margin: 0 auto;
+  padding: 6px 0;
+  visibility: hidden;
+  touch-action: none;
+}
+
+.scrollbar-handle::before {
+  content: "";
+  display: block;
+  height: 100%;
+  border-radius: 10px;
+  background-color: #000;
+  opacity: 0.3;
+}
+
+.scrollbar:hover .scrollbar-handle,
+.scrollbar.show .scrollbar-handle,
+.scrollbar.active .scrollbar-handle {
+  visibility: visible;
+}
+
+.scrollbar-handle:hover::before,
+.scrollbar.active .scrollbar-handle::before {
+  opacity: 0.9;
+}
+
 /*Intro ------------------------------------------------------------ */
 .animatedis {
   display: inline-block;

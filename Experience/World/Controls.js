@@ -2,14 +2,17 @@ import * as THREE from "three";
 import GSAP from "gsap";
 import Experience from "../Experience";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ScrollSmoother } from "gsap/ScrollSmoother";
 import { roomScale, originPosition, mobileResetRoomScale } from "../Utils/Manager";
-import ASScroll from "@ashthornton/asscroll";
 import prefersReducedMotion from "../Utils/motion";
+import Scrollbar from "../Utils/Scrollbar";
 
-// How much of the remaining distance the page covers each frame when
-// scrolled by touch on a phone or tablet: lower glides more, higher follows
-// the finger more tightly. (The mouse wheel uses ASScroll's default, 0.075.)
-const TOUCH_SCROLL_EASE = 0.1;
+// How long the page takes to catch up with the mouse wheel or trackpad, and
+// on phones and tablets with a swipe, in seconds. Longer glides more, shorter
+// follows more tightly. These match the easing the site had before with
+// ASScroll (0.075 and 0.1 of the remaining distance each frame).
+const WHEEL_SMOOTH = 1.65;
+const TOUCH_SMOOTH = 1.1;
 
 export default class Controls {
   constructor() {
@@ -34,18 +37,15 @@ export default class Controls {
     // moves only while the page scrolls instead of catching up afterwards.
     this.reduceMotion = prefersReducedMotion();
 
-    GSAP.registerPlugin(ScrollTrigger);
+    GSAP.registerPlugin(ScrollTrigger, ScrollSmoother);
     // Phones resize the window whenever the address bar slides in or out
     // while scrolling. Re-measuring every trigger for that made the room snap
     // at the end of each swipe, so only re-measure for real changes, such as
     // rotating the phone. (Only applies to touch-only devices.)
     ScrollTrigger.config({ ignoreMobileResize: true });
 
-    document.querySelector(".page").style.overflow = "visible";
-
-    // Smooth scrolling everywhere. Phones and tablets used to fall back to
-    // plain native scrolling, which felt snappy next to the eased desktop
-    // scroll.
+    // Smooth scrolling everywhere, phones and tablets included. The smoother
+    // has to exist before the scroll animations so that they follow it.
     this.setSmoothScroll();
     this.setScrollTrigger();
 
@@ -60,83 +60,39 @@ export default class Controls {
     this.camera.orthographicCamera.updateProjectionMatrix();
   }
 
-  setupASScroll() {
-    // https://github.com/ashthornton/asscroll
+  setSmoothScroll() {
+    // https://gsap.com/docs/v3/Plugins/ScrollSmoother/
+    // The browser still does the scrolling, and on phones the swiping and its
+    // momentum; ScrollSmoother eases the page after it. Being part of GSAP,
+    // it also keeps every ScrollTrigger in step with the page through
+    // resizes and rotations, which ASScroll needed workarounds for.
+
     // Phones and tablets: touch is the only input. (Laptops with a touch
     // screen also have a mouse and keep the desktop setup.)
     const touchOnly = ScrollTrigger.isTouch === 1;
-    const asscroll = new ASScroll({
-      disableRaf: true,
-      ...(this.reduceMotion ? { ease: 1 } : {}),
-      // The browser still does the swiping, with its own momentum; ASScroll
-      // eases the page after it, the way it eases the mouse wheel on desktop.
-      ...(touchOnly ? { touchScrollType: "transform", touchEase: this.reduceMotion ? 1 : TOUCH_SCROLL_EASE } : {}),
-    });
+    // With a mouse, ASScroll swapped the browser's scrollbar for a thin
+    // handle; keep it. Phones and tablets keep their own scroll indicator.
+    const scrollbar = touchOnly ? null : new Scrollbar();
 
-    if (touchOnly) {
-      // ASScroll pins the page to the viewport at height 100%. Make it as tall
-      // as the viewport gets, so sections aren't cut off at the bottom while
-      // the phone's address bar is hidden. Browsers without lvh keep 100%.
-      asscroll.containerElement.style.height = "100lvh";
+    this.smoother = ScrollSmoother.create({
+      wrapper: ".page",
+      content: ".page-wrapper",
+      smooth: this.reduceMotion ? 0 : WHEEL_SMOOTH,
+      smoothTouch: this.reduceMotion ? 0 : TOUCH_SMOOTH,
+      // The page is still moving while it trails the scroll position.
+      onUpdate: scrollbar && ((smoother) => scrollbar.update(Math.abs(smoother.scrollTop() - window.scrollY) > 0.5)),
+    });
+    if (scrollbar) ScrollTrigger.addEventListener("refresh", () => scrollbar.resize());
+
+    if (touchOnly && !this.reduceMotion) {
+      // The eased page is pinned to the screen at height 100%. Make it as
+      // tall as the screen gets, so sections aren't cut off at the bottom
+      // while the phone's address bar is hidden. Browsers without lvh keep
+      // 100%.
+      const wrapper = this.smoother.wrapper();
+      wrapper.style.bottom = "auto";
+      wrapper.style.height = "100lvh";
     }
-
-    GSAP.ticker.add(asscroll.update);
-
-    ScrollTrigger.defaults({
-      scroller: asscroll.containerElement,
-    });
-
-    ScrollTrigger.scrollerProxy(asscroll.containerElement, {
-      scrollTop(value) {
-        if (arguments.length) {
-          asscroll.currentPos = value;
-          // ASScroll only moves the page on its next animation frame. When
-          // ScrollTrigger refreshes (e.g. after a window resize) it jumps the
-          // scroller to 0, measures every trigger, then jumps back, all in the
-          // same frame. Without moving the page right away it measures the
-          // sections while they are still shifted by the old scroll offset,
-          // so every trigger ends up in the wrong place and the room snaps to
-          // the wrong size/position. Apply the transform immediately instead.
-          asscroll.scrollElements.forEach((el) => {
-            el.style.transform = `translate3d(0px, ${-value}px, 0px)`;
-          });
-          return;
-        }
-        return asscroll.currentPos;
-      },
-      getBoundingClientRect() {
-        return {
-          top: 0,
-          left: 0,
-          width: window.innerWidth,
-          height: window.innerHeight,
-        };
-      },
-      fixedMarkers: true,
-    });
-
-    asscroll.on("update", ScrollTrigger.update);
-    ScrollTrigger.addEventListener("refresh", () => {
-      asscroll.resize();
-      // On touch screens the browser's own scroll position drives ASScroll.
-      // A refresh (e.g. rotating the phone) puts ASScroll back where it was
-      // without moving the browser's scroll, so line the two up again;
-      // otherwise the page jumps on the next swipe.
-      if (touchOnly) {
-        window.scrollTo(0, asscroll.targetPos);
-      }
-    });
-
-    requestAnimationFrame(() => {
-      asscroll.enable({
-        newScrollElements: document.querySelectorAll(".gsap-marker-start, .gsap-marker-end, [asscroll]"),
-      });
-    });
-    return asscroll;
-  }
-
-  setSmoothScroll() {
-    this.asscroll = this.setupASScroll();
   }
 
   // How long the scroll animations take to catch up with the page (seconds).
