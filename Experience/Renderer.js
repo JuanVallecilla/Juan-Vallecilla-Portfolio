@@ -13,6 +13,8 @@ export default class Renderer extends EventEmitter {
     this.canvas = this.experience.canvas;
     this.camera = this.experience.camera;
     this.failed = false;
+    // Nothing is drawn while the loader covers the screen (see warmUp).
+    this.warm = false;
 
     this.setRenderer();
   }
@@ -113,12 +115,16 @@ export default class Renderer extends EventEmitter {
     this.setShaderContext();
   }
 
-  // Prepare every material's shader while the loader is still up, so the
-  // first frames of the intro don't stutter.
+  // Prepare every material's shader while the loader is still up, a few at a
+  // time so the page doesn't freeze, then draw one frame behind the loader so
+  // the textures are on the graphics card before the first frames people see.
   async warmUp() {
     try {
       await this.ready;
       await this.renderer.compileAsync(this.scene, this.camera.orthographicCamera);
+      this.warm = true;
+      this.renderer.render(this.scene, this.camera.orthographicCamera);
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     } catch (error) {
       this.fail(error);
     }
@@ -157,8 +163,8 @@ export default class Renderer extends EventEmitter {
   }
 
   update() {
-    // Still starting up, or failed (see fail above).
-    if (this.failed || !this.renderer.initialized) {
+    // Still warming up behind the loader, or failed (see fail above).
+    if (this.failed || !this.warm) {
       return;
     }
     if (this.roomIsHidden()) {
