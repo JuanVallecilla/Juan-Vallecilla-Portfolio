@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import Experience from "../Experience";
 import GSAP from "gsap";
-import { roomScale, lampLight, lavaLight } from "../Utils/Manager";
+import { roomScale, lampLight, lavaLight, linearColor } from "../Utils/Manager";
 
 export default class Room {
   constructor() {
@@ -40,7 +40,7 @@ export default class Room {
       if (mesh.name === "Hologram") {
         // See-through without "transmission" (see useCheapGlass below).
         mesh.material = new THREE.MeshStandardMaterial({
-          color: 0x4eaee7,
+          color: linearColor(0x4eaee7),
           metalness: 0.575,
           roughness: 0.8,
           transparent: true,
@@ -84,6 +84,9 @@ export default class Room {
         child.material = new THREE.MeshBasicMaterial({
           color: child.material.color,
           blending: THREE.MultiplyBlending,
+          // three.js only multiplies with premultiplied alpha. The glass is
+          // fully opaque, so this changes nothing else.
+          premultipliedAlpha: true,
           transparent: true,
           depthWrite: false,
           toneMapped: false,
