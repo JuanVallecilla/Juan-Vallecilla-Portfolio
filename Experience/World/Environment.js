@@ -1,5 +1,4 @@
-import * as THREE from "three";
-import { AmbientLight } from "three";
+import * as THREE from "three/webgpu";
 import Experience from "../Experience";
 import GSAP from "gsap";
 
@@ -25,6 +24,7 @@ export default class Environment {
 
     this.sunLight.position.set(-1.5, 7, 3);
     this.scene.add(this.sunLight);
+    this.experience.renderer.matchWebGLShadows(this.sunLight.shadow);
 
     this.ambientLight = new THREE.AmbientLight("#FFFFFF", 0.5);
     this.scene.add(this.ambientLight);

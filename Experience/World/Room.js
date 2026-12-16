@@ -1,4 +1,4 @@
-import * as THREE from "three";
+import * as THREE from "three/webgpu";
 import Experience from "../Experience";
 import GSAP from "gsap";
 import { roomScale, lampLight, lavaLight, linearColor } from "../Utils/Manager";

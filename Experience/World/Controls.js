@@ -1,4 +1,4 @@
-import * as THREE from "three";
+import * as THREE from "three/webgpu";
 import GSAP from "gsap";
 import Experience from "../Experience";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
