@@ -4,16 +4,17 @@ import Theme from "./Experience/Theme";
 
 const canvas = document.querySelector(".experience-canvas");
 
-// The 3D room needs WebGL running on the graphics card. Without it (hardware
+// The 3D room needs WebGL 2 running on the graphics card. Without it (hardware
 // acceleration turned off, a blocked graphics driver, some managed work
-// laptops), or when the browser could only draw it in software, far too
-// slowly for this scene, show the page over a still picture of the room
-// instead of a loader stuck at 0%.
+// laptops, Safari before version 15), or when the browser could only draw
+// it in software, far too slowly for this scene, show the page over a still
+// picture of the room instead of a loader stuck at 0%.
 function canRunRoom() {
   try {
     const test = document.createElement("canvas");
     const options = { failIfMajorPerformanceCaveat: true };
-    const gl = test.getContext("webgl2", options) || test.getContext("webgl", options);
+    // three.js draws with WebGL 2 only.
+    const gl = test.getContext("webgl2", options);
     if (!gl) return false;
     const loseContext = gl.getExtension("WEBGL_lose_context");
     if (loseContext) loseContext.loseContext();
