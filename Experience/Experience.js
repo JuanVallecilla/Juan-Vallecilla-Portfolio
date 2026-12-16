@@ -1,5 +1,5 @@
 // experience.js will be our singleton
-import * as THREE from "three";
+import * as THREE from "three/webgpu";
 
 import Sizes from "./Utils/Sizes";
 import Time from "./Utils/Time";

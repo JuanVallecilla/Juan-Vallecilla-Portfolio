@@ -1,6 +1,6 @@
 import { EventEmitter } from "events";
 import Experience from "./Experience";
-import * as THREE from "three";
+import * as THREE from "three/webgpu";
 import GSAP from "gsap";
 import { roomScale, mobileResetRoomScale, lavaLight, lampLight } from "./Utils/Manager";
 import convertDivsToSpans from "./Utils/convertDivsToSpans";
@@ -30,7 +30,12 @@ export default class Preloader extends EventEmitter {
       this.scaleFlag = true;
       this.scale();
       this.room.position.set(0, 0, 0);
-      this.warmUp();
+      try {
+        await this.experience.renderer.warmUp();
+      } catch (error) {
+        // The room can't be drawn: main.js shows the still page instead.
+        return;
+      }
       // With reduced motion the loader simply fades out: no flying cube.
       await this.experience.loadingScreen.hide({
         getTarget: prefersReducedMotion() ? null : () => this.cubeScreenRect(),
@@ -48,15 +53,6 @@ export default class Preloader extends EventEmitter {
     convertDivsToSpans(document.querySelector(".second-sub"));
     this.room = this.experience.world.room.actualRoom;
     this.roomChildren = this.experience.world.room.roomChildren;
-  }
-
-  // Compile shaders and upload textures while the loader is still up, so the
-  // first visible frames of the intro don't stutter.
-  warmUp() {
-    const renderer = this.experience.renderer;
-    if (renderer && renderer.renderer) {
-      renderer.renderer.compile(this.scene, this.camera.orthographicCamera);
-    }
   }
 
   // Where the 3D cube will sit on screen once it's shown, so the loader's
